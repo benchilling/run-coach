@@ -35,7 +35,7 @@
     sum() { return this.track.length > 19 ? root.Files.fromTrack(this.track) : null; }
     // One position from the phone. Poor ones and impossible jumps are dropped.
     take(c, t = now()) {
-      this.acc = c.accuracy; if (!this.running || !this.gps || !(c.accuracy <= BAD)) return; const p = { t: t / 1000, lat: c.latitude, lon: c.longitude }, q = this.track[this.track.length - 1];
+      this.acc = c.accuracy; if (!this.running || this.away || !this.gps || !(c.accuracy <= BAD)) return; const p = { t: t / 1000, lat: c.latitude, lon: c.longitude }, q = this.track[this.track.length - 1];
       if (q && p.t - q.t < 0.8) return; if (q && !this.cutNext && p.t - q.t < 30 && root.Files.meters(q, p) / (p.t - q.t) > 8 && ++this.jumps < 4) return; this.jumps = 0;
       if (q && p.t - q.t > 30 && !this.cutNext) this.missed(q.t * 1000, t, 'signal'); if (this.cutNext) { p.cut = true; this.cutNext = false; } this.lastFix = t; this.track.push(p); this.buf.push([Math.round((t - this.h.start) / 100) / 10, Math.round(p.lat * 1e6), Math.round(p.lon * 1e6), p.cut ? 1 : 0]);
     }
