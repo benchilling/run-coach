@@ -7,7 +7,8 @@ const DEF = { units: 'mi', runs: 4, longDay: CLUB, sex: 'x', recoverySrc: 'coros
 const st = { tab: 'today', view: null, open: false, seg: 'trends', range: 84, wk: 0, settings: { ...DEF }, runs: [], days: [], checks: [], ask: null, sync: null, key: '', loaded: false };
 let P, SR, busy = {}, cleanup = { main: [], detail: [] };
 // Newest first. The top entry shows once on the Today screen after an update.
-const NEWS = [{ v: '3.1', d: '2026-12-30', t: 'The plan now fits your start date, the days you can run and your time off. Paces and distances build in smaller steps from your own easy pace, and new runners stay easy for longer. Long runs can move to Saturdays for run club. Connect an Apple Watch, Garmin or COROS, and move runs to and from Strava.' },
+const NEWS = [{ v: '3.2', d: '2026-12-30', t: 'You can now record a run with your phone, as a trial. The screen has to stay on, so hold the phone or wear it on your arm. It also works as a spoken timer on a treadmill. Look under Log a run.' },
+  { v: '3.1', d: '2026-12-30', t: 'The plan now fits your start date, the days you can run and your time off. Paces and distances build in smaller steps from your own easy pace, and new runners stay easy for longer. Long runs can move to Saturdays for run club. Connect an Apple Watch, Garmin or COROS, and move runs to and from Strava.' },
   { v: '3.0.1', d: '2026-12-30', t: 'New to running? The plan now starts with run-walk, and nothing hard comes until your legs are used to it.' },
   { v: '3.0', d: '2026-12-30', t: 'The plan now trains toward a goal pace, with checkpoints on the way. Watch data syncs for free through intervals.icu.' }];
 

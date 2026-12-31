@@ -30,6 +30,7 @@ node tests/dates-test.js     # start dates, chosen days, time off
 node tests/coach-test.js     # no jumps in difficulty, for every kind of runner
 node tests/sync-test.js      # what is read from and sent to intervals.icu
 node tests/files-test.js     # run files in and out
+node tests/record-test.js    # recording a run: locked screens, lost signal, crashes, a full phone
 python3 tests/ui-test.py     # every screen, needs Playwright and Chrome
 ```
 

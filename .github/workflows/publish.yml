@@ -28,6 +28,7 @@ jobs:
       - run: node tests/coach-test.js
       - run: node tests/sync-test.js
       - run: node tests/files-test.js
+      - run: node tests/record-test.js
       - run: pip install playwright
       - run: python3 tests/ui-test.py shots
       - if: failure()

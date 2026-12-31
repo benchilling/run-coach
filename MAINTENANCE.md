@@ -34,6 +34,8 @@ For every training change, name the study or reason in the commit message and ad
 - Saved data lives in `localStorage` under `run-coach-v1`, the key under `run-coach-key`. There is no server copy. Old saved data must open in every new version.
 - Run types are saved by id: `easy, strides, recovery, long, longhm, sub, threshold, tempo, hm, hills, short, vo2, sharp, test, tuneup, race`. Never rename them.
 - Also saved in settings: `startOn`, `days`, `off`, `longDay`, `club`, `dev`, `hrvKind`, `tiles`, `wb`, `idle`, `connLater`. In a run: `map` and `t0` (route), `est` (distance was estimated). All of them survive a backup.
+- `run-coach-rec` and `run-coach-rec-0`, `-1` and so on hold a recording that is not finished. They go only after the run is safely in the history or the runner deletes it.
+- Recording: time and distance stop together whenever the screen is off or another app is open. Every gap is told. Never fill one without a yes.
 - Heart rate variability from Apple is a different measure (SDNN) from other watches (RMSSD). Never put both in one normal range.
 - Street images need the visible OpenStreetMap credit and a referrer. If their usage policy forbids this, hide `Show streets`.
 - The intervals.icu key never goes into a backup, report, address, log or this repository.
