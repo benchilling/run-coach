@@ -7,6 +7,7 @@ A free half marathon coach for the phone. It plans each day from finished runs, 
 - **Strava** has no free direct link. Runs go there from the watch's own app or as a GPX file, and come back as a GPX file.
 - **Guided runs** play one sound file per session, made on the phone from the lines in `voice/`. The voice is made by a computer with [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (OpenRAIL-M), recorded once with `tools/voice/`.
 - **Street images** behind a route come from OpenStreetMap, only after someone asks for them.
+- **Every workout is a landscape.** Its hard parts are the hills, and a quail runs through it. `world.js` draws them all.
 - **It is not medical advice.**
 
 ## Put it online once
@@ -37,4 +38,4 @@ node tests/guide-test.js     # guided runs: every call at its second, no two lin
 python3 tests/ui-test.py     # every screen, needs Playwright and Chrome
 ```
 
-`MAINTENANCE.md` has the rules for changing it, `EVIDENCE.md` the research behind the training, and `ROADMAP.md` what comes next and what was turned down. Fonts are Barlow, under the SIL Open Font License (`fonts/OFL.txt`).
+`MAINTENANCE.md` has the rules for changing it, `EVIDENCE.md` the research behind the training, and `ROADMAP.md` what comes next and what was turned down. The font is Gabarito, under the SIL Open Font License (`fonts/OFL.txt`).
