@@ -5,7 +5,7 @@ A free half marathon coach for the phone. It plans each day from finished runs, 
 - **Training data stays on each person's phone.** Nothing in this repository contains anyone's runs.
 - **Watch data** (COROS, Garmin and others, or Apple Watch through the free Intervals.icu Companion app) comes through [intervals.icu](https://intervals.icu), using a key each person makes for themselves. The key is stored only on their phone.
 - **Strava** has no free direct link. Runs go there from the watch's own app or as a GPX file, and come back as a GPX file.
-- **Guided runs** play one sound file per session, made on the phone from the lines in `voice/`. The voice is [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), recorded once with `tools/voice/`.
+- **Guided runs** play one sound file per session, made on the phone from the lines in `voice/`. The voice is made by a computer with [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (OpenRAIL-M), recorded once with `tools/voice/`.
 - **Street images** behind a route come from OpenStreetMap, only after someone asks for them.
 - **It is not medical advice.**
 
