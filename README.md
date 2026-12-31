@@ -1,6 +1,6 @@
 # Run coach
 
-A free half marathon coach for the phone. It plans each day from finished runs, recovery, a goal pace and the days someone can run. Long runs land on Saturday, for run club, unless a runner picks another day. There is no account, no server and no subscription.
+A free half marathon coach for the phone. It plans each day from finished runs, recovery, a goal pace and the days someone can run. Long runs land on Saturday, for run club, unless a runner picks another day. There is no account to make and no subscription. Nothing goes online unless a runner joins the leaderboard.
 
 - **Training data stays on each person's phone.** Nothing in this repository contains anyone's runs.
 - **Watch data** (COROS, Garmin and others, or Apple Watch through the free Intervals.icu Companion app) comes through [intervals.icu](https://intervals.icu), using a key each person makes for themselves. The key is stored only on their phone.
@@ -9,6 +9,7 @@ A free half marathon coach for the phone. It plans each day from finished runs, 
 - **Street images** behind a route come from OpenStreetMap, only after someone asks for them.
 - **Weather** comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, free for non-commercial use). It starts with San Jose. A runner's own area is used only after a tap, rounded to one decimal of a degree. It never changes the plan, and it can be turned off.
 - **Every workout is a landscape.** Its hard parts are the hills, and a quail runs through it. `world.js` draws them all.
+- **Every workout is a stage** on the road to race day. Cousins can share a leaderboard, by choice: a name, a small photo, stages done and stages in the plan go to a Firebase database (free Spark plan), and nothing else. A crew is a 12 character code. `tools/crew/firestore.rules` holds the rules that database must have.
 - **It is not medical advice.**
 
 ## Put it online once
@@ -37,6 +38,7 @@ node tests/files-test.js     # run files in and out
 node tests/record-test.js    # recording a run: locked screens, lost signal, crashes, a full phone
 node tests/recap-test.js     # the week and month against past you: only true claims
 node tests/weather-test.js    # the best hour, the tips, and what the weather service may send
+node tests/crew-test.js      # stages, the leaderboard, and what may be shared
 node tests/guide-test.js     # guided runs: every call at its second, no two lines at once
 python3 tests/ui-test.py     # every screen, needs Playwright and Chrome
 ```

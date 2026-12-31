@@ -5,7 +5,7 @@
 <title>Run coach</title>
 <meta name="description" content="A free half marathon coach. It plans each day from your runs, recovery and goal pace.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: https://tile.openstreetmap.org;font-src 'self';media-src 'self' blob:;connect-src 'self' https://intervals.icu https://api.open-meteo.com;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: https://tile.openstreetmap.org;font-src 'self';media-src 'self' blob:;connect-src 'self' https://intervals.icu https://api.open-meteo.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="theme-color" content="#fff8e7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#160f2e" media="(prefers-color-scheme:dark)">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Run coach">
@@ -100,7 +100,15 @@ dialog{border:0;border-radius:32px;background:var(--bg);color:var(--ink);padding
 /* the plan as a road */
 .count{position:sticky;top:0;z-index:2;background:#1b1238;color:#fff8e7;border-radius:0 0 28px 28px;padding:calc(12px + env(safe-area-inset-top,0px)) 20px 16px;display:grid;gap:12px}.count>div:first-child{display:flex;align-items:center;gap:14px;font-size:16px;font-weight:500;line-height:1.2}.count .n{font-size:44px;line-height:.9;flex:none}.count .row{gap:8px}.count button{background:#fff8e726;color:#fff8e7;min-height:42px;padding:6px 16px}.count button.on{background:#fff8e7;color:#1b1238}
 #app[data-short] .count{display:flex;flex-wrap:wrap;gap:6px 14px;padding-block:8px;align-items:center}#app[data-short] .count>div:first-child{flex:1 1 260px}#app[data-short] .count .n{font-size:30px}
-.road{position:relative;overflow:hidden;background:#1d1650}.road>svg{display:block}.road .node{position:absolute;width:56px;height:56px;min-height:0;padding:0 2px;background:none;display:grid;place-items:center}.road .node text{font-size:19px;font-weight:800;fill:#1b1238}.road .node svg{overflow:visible}.tag,.sign,.city{position:absolute;pointer-events:none;color:var(--w11);display:grid;line-height:1.15}.tag{width:112px}.tag b{font-size:18px;font-weight:800}.tag span,.sign span{font-size:14px;font-weight:500}.sign{width:min(180px,46%)}.sign b{font-size:32px;font-weight:900;letter-spacing:-.01em}.sign span{margin-top:3px;text-wrap:balance}.city{left:0;right:0;text-align:center;color:#fff1c4;font-weight:500}.city b{font-size:28px;font-weight:900}
+.road{position:relative;isolation:isolate;overflow:hidden;background:#1d1650}.road>svg{display:block}.road .node{position:absolute;width:56px;height:56px;min-height:0;padding:0 2px;background:none;display:grid;place-items:center}.road .node text{font-size:19px;font-weight:800;fill:#1b1238}.road .node svg{overflow:visible}.tag,.sign,.city{position:absolute;pointer-events:none;color:var(--w11);display:grid;line-height:1.15}.tag{width:112px}.tag b{font-size:18px;font-weight:800}.tag span,.sign span{font-size:14px;font-weight:500}.sign{width:min(180px,46%)}.sign b{font-size:32px;font-weight:900;letter-spacing:-.01em}.sign span{margin-top:3px;text-wrap:balance}.city{left:0;right:0;text-align:center;color:#fff1c4;font-weight:500}.city b{font-size:28px;font-weight:900}
+/* one stage for each workout, and the board */
+.road .stage{border-radius:50%;padding:0;font-size:19px;font-weight:900;color:#1b1238;background:#fff8e7;box-shadow:0 5px 0 #1b123840}.road .stage.done{background:light-dark(var(--w6),var(--w4));color:#fff8e7;box-shadow:0 0 0 4px #fff8e7}.road .stage.now{background:#ff8a3d;color:#2a0e05;font-size:25px;box-shadow:0 0 0 5px #fff8e7,0 9px 0 4px #1b123840}.road .stage:active{transform:translateY(3px)}
+.road .camp{width:48px;height:52px}.tag.wk{font-size:16px;font-weight:800}.road .tag{width:max-content}
+.face{border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-weight:900;line-height:1;box-shadow:0 0 0 3px #fff8e7}.face.me{box-shadow:0 0 0 4px #ff8a3d}.mate{position:absolute;pointer-events:none}.mate.more{background:#1b1238;color:#fff8e7;border-radius:12px;padding:2px 8px;font-size:14px;font-weight:700;z-index:6}
+.count .seg{gap:0;background:#fff8e726;border-radius:21px}.count .seg button{background:none;min-height:42px;border-radius:21px;padding:4px 14px;font-size:16px}.count .seg button[aria-pressed=true]{background:#fff8e7;color:#1b1238}.count .row>button{padding-inline:14px}@container (max-width:420px){.count .row{gap:7px}.count .row>button,.count .seg button{padding-inline:11px;font-size:15.5px}}@container (max-width:350px){.count .row{gap:5px}.count .row>button,.count .seg button{padding-inline:7px;font-size:14.5px}.count .n{font-size:36px}}
+.count .lead{display:flex;align-items:center;gap:14px;border-radius:26px;min-height:56px;padding:7px 16px 7px 10px;text-align:left;font-weight:500;line-height:1.2}.lead b{display:block;font-weight:800;font-size:18px}.lead .who{display:flex;align-items:center;gap:8px;min-width:0}.lead .all{margin-left:auto;white-space:nowrap;font-size:15px}@container (max-width:480px){.lead .far{display:none}}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:10px}.board li{display:grid;grid-template-columns:26px 52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:24px;padding:12px 16px 12px 12px;box-shadow:0 4px 0 var(--drop)}.board li.mine{box-shadow:0 0 0 3px var(--go)}.board .pl{text-align:center;font-size:20px;font-weight:900}.board .nm{display:block;font-size:18px;font-weight:700;overflow-wrap:anywhere;line-height:1.15}.board small{font-size:14px;font-weight:500;color:var(--soft)}.board .bar{display:block;height:9px;border-radius:5px;background:var(--pill);margin-top:7px;overflow:hidden}.board .bar u{display:block;height:100%;border-radius:5px;background:var(--go)}.board .ct{display:grid;justify-items:end;line-height:1.05}.board .ct b{font-size:26px;font-weight:900}
+#crop{width:min(256px,100%);aspect-ratio:1;border-radius:50%;justify-self:center;touch-action:none;cursor:grab;box-shadow:0 0 0 4px var(--go)}#zoom{accent-color:var(--go);padding:0;border:0;background:none}
 /* the weather */
 .wx1 .n{font-size:clamp(72px,26cqi,112px);line-height:.86;font-weight:900;letter-spacing:-.04em}.plot h2+.s{margin-top:4px}.heat{display:block;width:100%;max-width:560px;margin:14px auto 0;--hillc:light-dark(#cfc2ff,#45339a)}.heat text{font-size:14px;font-weight:600;text-anchor:middle;fill:var(--soft)}.heat .v{font-size:16px;font-weight:800;fill:var(--ink)}.lanes.wxw button{grid-template-columns:42px minmax(0,1fr) auto 30px}.lanes.wxw svg{width:30px;height:24px}.key{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--go);margin:0 7px 0 8px}
 /* the covey */
@@ -131,6 +139,7 @@ input[type=checkbox]{width:26px;min-height:26px;padding:0;accent-color:var(--go)
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
 <dialog id="sheet"></dialog>
 <dialog id="rec" aria-label="Record a run"></dialog>
+<input type="file" id="face" accept="image/*" hidden aria-label="Your photo">
 <input type="file" id="backup" accept=".json,application/json,text/plain" hidden aria-label="Backup file">
 <input type="file" id="tcx" accept=".gpx,.tcx,.xml,.fit,application/gpx+xml,application/xml,text/xml,application/octet-stream" multiple hidden aria-label="Workout files">
 <noscript>Run coach needs JavaScript.</noscript>
@@ -141,6 +150,7 @@ input[type=checkbox]{width:26px;min-height:26px;padding:0;accent-color:var(--go)
 <script src="recap.js"></script>
 <script src="world.js"></script>
 <script src="weather.js"></script>
+<script src="crew.js"></script>
 <script src="voice/index.js"></script>
 <script src="guide.js"></script>
 <script src="record.js"></script>
