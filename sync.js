@@ -21,7 +21,7 @@
     if (!a || !RUN.includes(a.type) || a.id == null) return null;
     const date = String(a.start_date_local || '').slice(0, 10), km = num(a.distance) / 1000, min = num(a.moving_time || a.elapsed_time) / 60; if (!isDay(date) || !(km > 0.3) || !(min > 3)) return null;
     const name = String(a.name || '').slice(0, 80), id = String(a.id).replace(/[^\w-]/g, ''), noMap = Array.isArray(a.stream_types) && a.stream_types.length > 0 && !a.stream_types.includes('latlng');
-    return { id: 'i-' + id, rid: id, name, date, km: Math.round(km * 1000) / 1000, min: Math.round(min * 100) / 100, hr: num(a.average_heartrate) || null, maxhr: num(a.max_heartrate) || null, tread: a.trainer === true || a.type === 'VirtualRun' || a.type === 'Treadmill' || /treadmill|indoor/i.test(name) || noMap, src: 'watch' };
+    return { id: 'i-' + id, rid: id, name, date, km: Math.round(km * 1000) / 1000, min: Math.round(min * 100) / 100, hr: num(a.average_heartrate) || null, maxhr: num(a.max_heartrate) || null, at: (/T(\d\d:\d\d)/.exec(a.start_date_local) || [])[1], tread: a.trainer === true || a.type === 'VirtualRun' || a.type === 'Treadmill' || /treadmill|indoor/i.test(name) || noMap, src: 'watch' };
   }
   function toNight(w) {
     const o = { date: String(w?.id || '').slice(0, 10) }, rhr = num(w?.restingHR), hrv = num(w?.hrv), sleep = num(w?.sleepSecs) / 3600; if (!isDay(o.date)) return null;
@@ -74,10 +74,11 @@
   const mine = e => typeof e?.external_id === 'string' && e.external_id.startsWith(TAG);
   // Send the coming days and clear our own old entries. Anything the runner added is never touched.
   async function send(key, days, z, lthr) {
-    const go = days.filter(d => !d.done && d.type !== 'rest' && d.type !== 'race' && d.blocks?.length), from = days[0].date, to = days[days.length - 1].date, query = { oldest: from, newest: to, category: 'WORKOUT' }, want = new Set(go.map(d => TAG + d.date));
+    const go = days.filter(d => !d.done && d.type !== 'rest' && d.type !== 'race' && d.blocks?.length), from = days[0].date, to = days[days.length - 1].date, query = { oldest: from, newest: to, category: 'WORKOUT' }, want = new Set(go.map(d => TAG + d.date)), ran = new Set(days.filter(d => d.done).map(d => TAG + d.date));   // the entry of a finished day stays as history
     if (go.length) await call(key, '/athlete/0/events/bulk', { method: 'POST', query: { upsert: 'true' }, body: go.map(d => toEvent(d, z, lthr)) });
-    const there = (await call(key, '/athlete/0/events', { query }) || []).filter(mine).sort((a, b) => num(b.id) - num(a.id)), seen = new Set(), extra = there.filter(e => { if (!want.has(e.external_id) || seen.has(e.external_id)) return true; seen.add(e.external_id); return false; });
-    for (const e of extra) await call(key, '/athlete/0/events/' + encodeURIComponent(e.id), { method: 'DELETE' });
+    const list = await call(key, '/athlete/0/events', { query }) || []; if (!Array.isArray(list)) throw { code: 'shape' };
+    const there = list.filter(mine).sort((a, b) => num(b.id) - num(a.id)), seen = new Set(), extra = there.filter(e => { if (ran.has(e.external_id)) return false; if (!want.has(e.external_id) || seen.has(e.external_id)) return true; seen.add(e.external_id); return false; });
+    for (const e of extra) await call(key, '/athlete/0/events/' + encodeURIComponent(e.id), { method: 'DELETE' }).catch(x => { if (x.code !== 'missing') throw x; });   // already gone is fine
     return { sent: go.length, there: seen.size, cleared: extra.length };
   }
 

@@ -109,7 +109,7 @@
     build(S, E) {
       const cap = `${E.U === 'mi' ? 'Miles' : 'Kilometers'} per week`, many = E.unit + 's', P = E.dist, race = S.race || {}, rd = dn(race.date);
       const all = arr(S.weeks).map(w => ({ ...w, n: dn(w.start), plan: ok(w.plan) ? p0(w.plan) : null, done: p0(w.done), phase: txt(w.phase) }))
-        .filter(w => w.n != null).sort((a, b) => a.n - b.n), first = all.findIndex(w => ok(w.plan)), plan = first < 0 ? [] : all.slice(first);
+        .filter(w => w.n != null && !(w.w < 0)).sort((a, b) => a.n - b.n), first = all.findIndex(w => ok(w.plan)), plan = first < 0 ? [] : all.slice(first);
       if (!plan.length && !sum(all, 'done')) return none('Add a race date to see the road there.', [{ cap }]);
       /* 12 weeks shows 4 back and 8 ahead; with no range given the whole plan is the point. */
       const cur = all.findIndex(w => w.cur), ci = cur >= 0 ? cur : all[0].n > E.today ? 0 : all.length - 1, range = E.raw == null ? 0 : E.range;
