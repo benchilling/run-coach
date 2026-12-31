@@ -1,9 +1,11 @@
 # Run coach
 
-A free half marathon coach for the phone. It plans each day from finished runs, recovery and a goal pace. There is no account, no server and no subscription.
+A free half marathon coach for the phone. It plans each day from finished runs, recovery, a goal pace and the days someone can run. Long runs land on Saturday, for run club, unless a runner picks another day. There is no account, no server and no subscription.
 
 - **Training data stays on each person's phone.** Nothing in this repository contains anyone's runs.
-- **COROS data** comes through [intervals.icu](https://intervals.icu), using a key each person makes for themselves. The key is stored only on their phone.
+- **Watch data** (COROS, Garmin and others, or Apple Watch through the free Intervals.icu Companion app) comes through [intervals.icu](https://intervals.icu), using a key each person makes for themselves. The key is stored only on their phone.
+- **Strava** has no free direct link. Runs go there from the watch's own app or as a GPX file, and come back as a GPX file.
+- **Street images** behind a route come from OpenStreetMap, only after someone asks for them.
 - **It is not medical advice.**
 
 ## Put it online once
@@ -24,8 +26,11 @@ Plain HTML, CSS and JavaScript with no build tools or packages.
 ```
 node tools/build.js          # after every change
 node tests/engine-test.js    # training rules, over whole simulated seasons
+node tests/dates-test.js     # start dates, chosen days, time off
+node tests/coach-test.js     # no jumps in difficulty, for every kind of runner
 node tests/sync-test.js      # what is read from and sent to intervals.icu
+node tests/files-test.js     # run files in and out
 python3 tests/ui-test.py     # every screen, needs Playwright and Chrome
 ```
 
-`MAINTENANCE.md` has the rules for changing it. Fonts are Barlow, under the SIL Open Font License (`fonts/OFL.txt`).
+`MAINTENANCE.md` has the rules for changing it, `EVIDENCE.md` the research behind the training, and `ROADMAP.md` what comes next and what was turned down. Fonts are Barlow, under the SIL Open Font License (`fonts/OFL.txt`).

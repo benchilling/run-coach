@@ -25,8 +25,8 @@
   }
   function toNight(w) {
     const o = { date: String(w?.id || '').slice(0, 10) }, rhr = num(w?.restingHR), hrv = num(w?.hrv), sleep = num(w?.sleepSecs) / 3600; if (!isDay(o.date)) return null;
-    if (rhr > 28 && rhr < 120) o.rhr = rhr; if (hrv > 4 && hrv < 300) o.hrv = Math.round(hrv * 10) / 10; if (sleep > 0.5 && sleep < 16) o.sleep = Math.round(sleep * 100) / 100;
-    return o.rhr || o.hrv || o.sleep ? o : null;
+    if (rhr > 28 && rhr < 120) o.rhr = rhr; if (hrv > 4 && hrv < 300) o.hrv = Math.round(hrv * 10) / 10; const sd = num(w?.hrvSDNN); if (sd > 4 && sd < 300) o.sdnn = Math.round(sd * 10) / 10; if (sleep > 0.5 && sleep < 16) o.sleep = Math.round(sleep * 100) / 100;
+    return o.rhr || o.hrv || o.sdnn || o.sleep ? o : null;
   }
   const toLaps = x => (Array.isArray(x?.icu_intervals) ? x.icu_intervals : []).map(l => ({ km: num(l.distance) / 1000, min: num(l.moving_time || l.elapsed_time) / 60, hr: num(l.average_heartrate) > 60 && num(l.average_heartrate) < 230 ? Math.round(num(l.average_heartrate)) : null })).filter(l => l.km > 0.02 && l.min > 0.1 && l.km / l.min < 0.5).slice(0, 60);
   // Second by second samples cut to 120 points: distance so far in km, speed in m/s, heart rate.
@@ -37,6 +37,11 @@
     for (let i = 1; i <= N; i++) { const a = Math.round((i - 1) * step), b = Math.round(i * step), dk = num(D[b]) - num(D[a]), dt = num(T[b]) - num(T[a]), h = H.slice(a, b + 1).filter(x => x > 0); if (dt > 0 && dk >= 0) out.push([+(num(D[b]) / 1000).toFixed(3), +(dk / dt).toFixed(2), h.length ? Math.round(h.reduce((x, y) => x + y, 0) / h.length) : null]); }
     return out;
   }
+  // Positions, when there are any. They come as pairs, or as two lists beside each other.
+  function toTrack(list) {
+    const s = {}; for (const q of Array.isArray(list) ? list : []) s[q?.type] = q; const T = s.time?.data, g = s.latlng; if (!Array.isArray(T) || !Array.isArray(g?.data)) return []; const pair = Array.isArray(g.data.find(x => x != null));
+    return T.map((t, i) => ({ t, lat: pair ? g.data[i]?.[0] : g.data[i], lon: pair ? g.data[i]?.[1] : g.data2?.[i] })).filter(p => typeof p.lat === 'number' && typeof p.lon === 'number');
+  }
   async function read(key, from, to) {
     const query = { oldest: from, newest: to }, [acts, well, sport] = await Promise.all([call(key, '/athlete/0/activities', { query }), call(key, '/athlete/0/wellness', { query }).catch(e => { if (e.code === 'key') throw e; return null; }), call(key, '/athlete/0/sport-settings').catch(() => null)]);
     if (!Array.isArray(acts)) throw { code: 'shape' };
@@ -44,9 +49,9 @@
     return { runs: acts.map(toRun).filter(Boolean).sort((a, b) => a.date < b.date ? -1 : 1), hidden: acts.filter(a => /strava/i.test(a?.source || '') && !a?.distance).length, nights: well && (Array.isArray(well) ? well : []).map(toNight).filter(Boolean), lthr: lthr > 100 && lthr < 220 ? lthr : null };
   }
   async function detail(key, rid) {
-    const [iv, st] = await Promise.allSettled([call(key, `/activity/${rid}/intervals`), call(key, `/activity/${rid}/streams.json`, { query: { types: 'time,distance,heartrate' } })]);
+    const [iv, st] = await Promise.allSettled([call(key, `/activity/${rid}/intervals`), call(key, `/activity/${rid}/streams.json`, { query: { types: 'time,distance,heartrate,latlng' } })]);
     for (const x of [iv, st]) if (x.status === 'rejected' && ['key', 'rate', 'offline', 'network'].includes(x.reason?.code)) throw x.reason;
-    const laps = toLaps(iv.value); return { laps: laps.length > 1 ? laps : [], pts: toPoints(st.value) };
+    const laps = toLaps(iv.value); return { laps: laps.length > 1 ? laps : [], pts: toPoints(st.value), track: toTrack(st.value) };
   }
 
   /* ---------- writing planned workouts ---------- */
@@ -82,6 +87,6 @@
     return { sent: go.length, there: seen.size, cleared: extra.length };
   }
 
-  root.Watch = { call, read, detail, send, toRun, toNight, toLaps, toPoints, script, toEvent, aim, TAG };
+  root.Watch = { toTrack, call, read, detail, send, toRun, toNight, toLaps, toPoints, script, toEvent, aim, TAG };
   if (typeof module !== 'undefined') module.exports = root.Watch;
 })(typeof window !== 'undefined' ? window : globalThis);

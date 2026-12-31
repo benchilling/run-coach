@@ -602,7 +602,7 @@
   }
 
   root.Charts = {
-    draw, finding: (kind, S, opts) => model(kind, S, env(opts)).finding,
+    draw, empty: (kind, S, opts) => !!model(kind, S, env(opts)).empty, finding: (kind, S, opts) => model(kind, S, env(opts)).finding,
     KINDS: Object.keys(K).filter(k => k !== 'run').map(kind => ({ kind, title: K[kind].title, question: K[kind].question }))
   };
 })(window);

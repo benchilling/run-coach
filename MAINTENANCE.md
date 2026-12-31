@@ -11,7 +11,8 @@ A push to `main` runs every test. If all pass, GitHub Pages publishes, and each 
 | Bugs, broken sync, wrong or unclear wording, layout, accessibility | Anything that loosens a rule under "Never loosen" |
 | Changes that keep up with intervals.icu, COROS, Safari or GitHub | Harder, longer or more frequent training than today's rules give |
 | Training changes with solid evidence that are neutral or more careful | Anything that changes, moves or deletes saved training |
-| | Contacting any site other than intervals.icu, collecting data, or adding accounts |
+| | Contacting any site other than intervals.icu and, after a tap, tile.openstreetmap.org. Collecting data, or adding accounts |
+| | Anything that costs money, a paid Strava link included |
 
 For every training change, name the study or reason in the commit message and add a line to `NEWS` in `app.js`, so runners see what changed.
 
@@ -20,18 +21,26 @@ For every training change, name the study or reason in the commit message and ad
 - Hard days at least 48 hours apart, none the day before a long run.
 - Pain at 4 of 10 or a fever: no running until a later check-in clears it. No hard running for seven days after pain.
 - Two recovery markers off: easy and 25% shorter.
-- Someone new to running starts with run-walk, and gets nothing hard before three weeks, eight runs and a 5 km run.
+- Someone new to running starts with run-walk on three days a week, and gets nothing hard before eight weeks, 16 runs, three weeks without walk breaks and a 30 minute run. Someone whose only proof is one 5K gets three easy weeks first.
+- With three runs a week, one is hard at most. A test stands alone in its week.
+- Distance targets come from the easy pace a runner really runs. Never go back to the pace table alone, because runs then fall short and the 10% rule shrinks the plan.
+- After time off, distance returns in steps, with one, two or four easy weeks. A single overlong run never becomes the new base.
 - Goal pace is used in training only when fitness is within 3% of it.
+- Runs go only on days the runner chose. Nothing is planned in time off, and nothing is added afterwards to catch up.
+- An estimated distance, or one measured by a phone, never sets paces.
 - Finish times are ranges, never promises. A goal that is out of reach is called that.
 
 ## Never break
 - Saved data lives in `localStorage` under `run-coach-v1`, the key under `run-coach-key`. There is no server copy. Old saved data must open in every new version.
 - Run types are saved by id: `easy, strides, recovery, long, longhm, sub, threshold, tempo, hm, hills, short, vo2, sharp, test, tuneup, race`. Never rename them.
+- Also saved in settings: `startOn`, `days`, `off`, `longDay`, `club`, `dev`, `hrvKind`, `tiles`, `wb`, `idle`, `connLater`. In a run: `map` and `t0` (route), `est` (distance was estimated). All of them survive a backup.
+- Heart rate variability from Apple is a different measure (SDNN) from other watches (RMSSD). Never put both in one normal range.
+- Street images need the visible OpenStreetMap credit and a referrer. If their usage policy forbids this, hide `Show streets`.
 - The intervals.icu key never goes into a backup, report, address, log or this repository.
 - Only calendar entries whose `external_id` starts with `runcoach-` may be changed or deleted.
 
 ## Weekly check
-1. Run the four commands in `README.md`. All must pass.
+1. Run every command in `README.md`. All must pass.
 2. Open the live address and check that it loads and shows the version in `engine.js`.
 3. Look through the watch list for changes in the last two weeks.
 4. Fix what is broken, add a test that would have caught it, run `node tools/build.js`, run everything again, then push.
@@ -42,6 +51,8 @@ For every training change, name the study or reason in the commit message and ad
 | https://forum.intervals.icu/c/announcements | API, keys, COROS link or planned workouts change |
 | https://forum.intervals.icu/t/api-access-to-intervals-icu/609 | Limits, sign-in or endpoints change |
 | https://forum.intervals.icu/t/coros-support-added/37006 | COROS stops sending HRV, sleep or runs, or refuses workouts |
+| https://apps.apple.com/us/app/intervals-icu-companion/id6739638454 | The Apple Watch route costs money, needs a newer iPhone or disappears |
+| https://operations.osmfoundation.org/policies/tiles/ | Rules for street images change |
 | https://developers.google.com/health/release-notes | A free way for a web app to read Fitbit data appears |
 | https://webkit.org/blog/ | Safari changes Home Screen apps, storage or screen sizes |
 | https://www.runrocknroll.com/events/san-jose | The race date changes. It is offered to new runners in `RACE` in `app.js` |

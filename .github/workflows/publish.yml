@@ -13,7 +13,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,7 +24,10 @@ jobs:
           python-version: '3.12'
       - run: node tools/build.js --check
       - run: node tests/engine-test.js
+      - run: node tests/dates-test.js
+      - run: node tests/coach-test.js
       - run: node tests/sync-test.js
+      - run: node tests/files-test.js
       - run: pip install playwright
       - run: python3 tests/ui-test.py shots
       - if: failure()
