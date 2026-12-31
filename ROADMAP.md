@@ -11,9 +11,11 @@ Written December 30, 2026. This file decides what gets built and what does not. 
 | 3. Run files, Strava both ways, route | In 3.1. Also added: streets behind a route after a tap, and routes for runs that come from a watch |
 | 4. First-week fixes | In 3.1. The goal fills in 9:00 only once the longest run is 3 miles or more |
 | 5. Record a run with the phone | In 3.2 as a trial, and labelled that way in the app. It still needs outdoor checks on a real iPhone: a two mile run next to a watch, one with a locked screen, and one with music and spoken steps. Drop the trial note only after those |
+| 6. Recaps, guided runs, calendar file | In 3.3. Guided runs are new and unproven: nobody has yet run with one on a locked iPhone |
 
 ### Known and left for later
 
+- Shoe distance, practice for eating on long runs, and a pace plan for race day with splits. Useful, not started.
 - Someone who moves from COROS to Apple Watch on the same intervals.icu account gets the last nights saved again as Apple nights, so the normal range starts from the wrong watch. Skipping nights that are identical would fix it, but would also slow down anyone who only corrects a wrong choice.
 - A run recorded in another time zone and later imported from a file at home can show up twice. Comparing start times in UTC would solve it.
 - `Move to` can offer a day the runner has not ticked as free.
