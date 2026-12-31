@@ -1,7 +1,7 @@
 // node tools/build.js          writes sw.js for the current files. Run it after every change.
 // node tools/build.js --check  fails if sw.js does not match the files (used before publishing).
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), root = path.join(__dirname, '..');
-const FILES = ['index.html', 'engine.js', 'sync.js', 'files.js', 'recap.js', 'world.js', 'voice/index.js', 'guide.js', 'record.js', 'live.js', 'charts.js', 'charts.css', 'app.js', 'manifest.webmanifest', 'fonts/fonts.css', ...fs.readdirSync(path.join(root, 'fonts')).filter(f => f.endsWith('.woff2')).sort().map(f => 'fonts/' + f), 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
+const FILES = ['index.html', 'engine.js', 'sync.js', 'files.js', 'recap.js', 'world.js', 'weather.js', 'voice/index.js', 'guide.js', 'record.js', 'live.js', 'charts.js', 'charts.css', 'app.js', 'manifest.webmanifest', 'fonts/fonts.css', ...fs.readdirSync(path.join(root, 'fonts')).filter(f => f.endsWith('.woff2')).sort().map(f => 'fonts/' + f), 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 const sum = f => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex'), LIST = [['./', sum('index.html')], ...FILES.map(f => [f, sum(f)])], h = crypto.createHash('sha256').update(JSON.stringify(LIST));
 const sw = `// Written by tools/build.js. Do not edit by hand.
 const CACHE = 'run-coach-${h.digest('hex').slice(0, 12)}', FILES = ${JSON.stringify(LIST)};

@@ -31,6 +31,7 @@ jobs:
       - run: node tests/files-test.js
       - run: node tests/record-test.js
       - run: node tests/recap-test.js
+      - run: node tests/weather-test.js
       - run: node tests/guide-test.js
       - run: pip install playwright
       - run: python3 tests/ui-test.py shots

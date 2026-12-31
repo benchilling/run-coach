@@ -11,7 +11,7 @@ A push to `main` runs every test. If all pass, GitHub Pages publishes, and each 
 | Bugs, broken sync, wrong or unclear wording, layout, accessibility | Anything that loosens a rule under "Never loosen" |
 | Changes that keep up with intervals.icu, COROS, Safari or GitHub | Harder, longer or more frequent training than today's rules give |
 | Training changes with solid evidence that are neutral or more careful | Anything that changes, moves or deletes saved training |
-| | Contacting any site other than intervals.icu and, after a tap, tile.openstreetmap.org. Collecting data, or adding accounts |
+| | Contacting any site other than intervals.icu, api.open-meteo.com for the weather and, after a tap, tile.openstreetmap.org. Collecting data, or adding accounts |
 | | Anything that costs money, a paid Strava link included |
 
 For every training change, name the study or reason in the commit message and add a line to `NEWS` in `app.js`, so runners see what changed.
@@ -35,13 +35,14 @@ For every training change, name the study or reason in the commit message and ad
 ## Never break
 - Saved data lives in `localStorage` under `run-coach-v1`, the key under `run-coach-key`. There is no server copy. Old saved data must open in every new version.
 - Run types are saved by id: `easy, strides, recovery, long, longhm, sub, threshold, tempo, hm, hills, short, vo2, sharp, test, tuneup, race`. Never rename them.
-- Also saved in settings: `startOn`, `days`, `off`, `longDay`, `club`, `dev`, `hrvKind`, `tiles`, `wb`, `idle`, `connLater`. In a run: `map` and `t0` (route), `est` (distance was estimated). All of them survive a backup.
+- Also saved in settings: `startOn`, `days`, `off`, `longDay`, `club`, `dev`, `hrvKind`, `tiles`, `wb`, `idle`, `connLater`, `wx`. In a run: `map` and `t0` (route), `est` (distance was estimated). All of them survive a backup.
 - `run-coach-rec` and `run-coach-rec-0`, `-1` and so on hold a recording that is not finished. They go only after the run is safely in the history or the runner deletes it.
 - Recording: time and distance stop together whenever the screen is off or another app is open. Every gap is told. Never fill one without a yes.
 - Guided runs: the words are in `guide.js`, the sound in `voice/`. A changed or new line needs a new recording (`tools/voice/README.md`), or `guide-test.js` fails. Never tell a runner to push through pain, and keep the line that says to stop for it in every hard session.
 - Recaps compare only what the runs show. A small week is never called a failure, and nothing asks for more distance than the plan.
 - The covey: one quail for each week with a run in it, worked out from the saved runs each time and never stored. Rest days warm the egg as much as runs do. A missed run or a week off never costs a quail, and there are no streaks.
 - Heart rate variability from Apple is a different measure (SDNN) from other watches (RMSSD). Never put both in one normal range.
+- Weather: `run-coach-wx` holds the last forecast and the runner's area, rounded to one decimal of a degree. The exact spot is never kept or sent, the area never goes into a backup, and location is asked for only after a tap. The weather never changes the plan. Keep the visible Open-Meteo credit (CC BY 4.0). Their free service is for apps without ads or subscriptions.
 - Street images need the visible OpenStreetMap credit and a referrer. If their usage policy forbids this, hide `Show streets`.
 - The intervals.icu key never goes into a backup, report, address, log or this repository.
 - Only calendar entries whose `external_id` starts with `runcoach-` may be changed or deleted.
@@ -60,6 +61,7 @@ For every training change, name the study or reason in the commit message and ad
 | https://forum.intervals.icu/t/coros-support-added/37006 | COROS stops sending HRV, sleep or runs, or refuses workouts |
 | https://apps.apple.com/us/app/intervals-icu-companion/id6739638454 | The Apple Watch route costs money, needs a newer iPhone or disappears |
 | https://operations.osmfoundation.org/policies/tiles/ | Rules for street images change |
+| https://open-meteo.com/en/terms | The free weather service changes its rules, limits or credit |
 | https://developers.google.com/health/release-notes | A free way for a web app to read Fitbit data appears |
 | https://webkit.org/blog/ | Safari changes Home Screen apps, storage or screen sizes |
 | https://www.runrocknroll.com/events/san-jose | The race date changes. It is offered to new runners in `RACE` in `app.js` |
