@@ -148,6 +148,29 @@ Compiled 2026-12-30. It is evidence for changing the plan, not orders. `MAINTENA
 
 If the break was for injury or illness, symptoms and clinician advice replace this table.
 
+### Q5b. Changing the plan from the runner's own results (added 2026-12-31, version 3.5)
+
+| Claim | Number | Source | Population | Strength |
+|---|---|---|---|---|
+| Moving load by recovery markers beat a fixed plan | 10 km -6.2% vs -2.9%, p = 0.002. Top treadmill speed +4.0% vs +3.0%, not significant | [Nuuttila 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9473708) [FT] | 30 recreational runners analysed of 40 | Weak to moderate. One small trial |
+| How it did that | Twice a week: volume +5%, kept, or -25%, from night HRV, how the runner felt, and speed at heart rate. 35% of decisions went up, 55% kept, 10% down | same [FT] | same | Describes the method |
+| Daily changes from completion and readiness | 7 adaptive vs 10 static, 39 days. Mostly within-group gains | [Preprint 2023](https://www.biorxiv.org/content/10.1101/2023.10.06.561160.full.pdf) [FT] | Recreational | Very weak. Preprint; authors built the tool |
+| HRV alone adds little | Performance g = 0.079, p = 0.597; VO2peak g = 0.171, p = 0.130; submaximal measures g = 0.296, p = 0.028 | [Meta-analysis 2021](https://pubmed.ncbi.nlm.nih.gov/34489178/) [A] | 8 studies, 198 people | Moderate that the effect is small |
+| A second meta-analysis agrees | Performance 0.20 (-0.09 to 0.48), VO2max 0.13 (-0.12 to 0.39) | [Meta-analysis 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8507742/) [FT] | 8 studies, 199 people | same |
+| Speed at a given heart rate moves with fitness | The index was higher in responders, p = 0.005. Terrain and temperature disturb it | [Nuuttila 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7967764) [FT] | 30 recreational, 10 weeks | Weak to moderate |
+| A lower heart rate at a set pace is readable, a higher one is not | Typical error about 3%, smallest useful change about 1%. A rise "doesn't necessarily indicate decreased performance capacity" | [Buchheit 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188) [FT] | Review | Moderate |
+
+**What the app does with it**
+
+| Rule | Basis |
+|---|---|
+| Two warnings (HRV, how you feel, heart rate at pace, a hard session that fell short): this week 25% lighter, no more hard work, one such week at a time | Size and first three markers from Nuuttila 2022. The fourth marker, and judging by week instead of twice a week, are judgment |
+| One warning, or under 60% of runs done in two weeks: the week holds | Nuuttila 2022 for the marker; the 60% is judgment |
+| Heart rate at pace alone changes nothing in the week | Buchheit 2014 |
+| No warnings, and no pain for 28 days: 5% over the best recent week, at most 10% over the planned peak | 5% from Nuuttila 2022; the ceiling and 28 days are judgment |
+| Easy speed per heartbeat at least 3% better than around the last result: half of that is added to training pace, at most 2% early and 4% later | Direction and the 3% floor supported; the half and the caps are judgment |
+| Two or more of the last four paced sessions fell short: pace 2% slower, then 4%, then 6% | Judgment. It only makes training easier |
+
 ### Q6. Strength and jumps
 
 | Claim | Number | Source | Population | Strength |

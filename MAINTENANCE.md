@@ -28,6 +28,8 @@ For every training change, name the study or reason in the commit message and ad
 - Goal pace is used in training only when fitness is within 3% of it.
 - Runs go only on days the runner chose. Nothing is planned in time off, and nothing is added afterwards to catch up.
 - An estimated distance, or one measured by a phone, never sets paces.
+- Between tests, training paces rise by at most 4%, and never on runs measured by a phone or estimated. Heart rate alone never lowers a pace, and never raises race pace, the finish range or the goal label.
+- A week goes above the planned line only by 5% at a time, to at most 10% over the planned peak, with no pain in 28 days and no warning sign. Every other limit still applies.
 - Finish times are ranges, never promises. A goal that is out of reach is called that.
 
 ## Never break

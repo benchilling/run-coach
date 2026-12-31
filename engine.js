@@ -1,7 +1,7 @@
 // Coaching engine: pure functions, no page access. Spec: research/training.md
 // Units inside: speed m/s, distance km, time minutes, heart rate bpm, dates local YYYY-MM-DD.
 (function (root) {
-  const VERSION = '3.4', DAY = 864e5, KM_MI = 1.609344, HALF = 21.0975;
+  const VERSION = '3.5', DAY = 864e5, KM_MI = 1.609344, HALF = 21.0975;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const sum = a => a.reduce((s, x) => s + x, 0), mean = a => sum(a) / a.length;
   const median = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
@@ -107,12 +107,29 @@
     return out;
   }
 
+  // Training paces between tests follow the runner's own results.
+  // Up: easy speed per heartbeat since the last result. In recreational runners it moves with fitness, but only loosely, so half of the
+  // change counts, at most 2% in the first two months and 4% later, and nothing under 3%, the usual error of heart rate at a set pace (Buchheit 2014).
+  // Down: 2% for every hard session that falls short after the first, among the last four, so at most 6%.
+  // A higher heart rate alone never lowers pace, because heat, stress and dehydration raise it too.
+  const PACED = ['sub', 'threshold', 'tempo', 'hm', 'longhm', 'vo2', 'short'];
+  function tracked(state, last, nudge) {
+    const t = state.today, V = verdicts(state).filter(x => x.date > last.date && x.date <= t && diff(t, x.date) <= 42 && PACED.includes(x.run.type) && !x.blind).slice(-4);
+    const short = sum(V.map(x => x.v === 'down' || x.v === 'miss' ? 1 : x.hrHigh ? 0.5 : 0)), slower = short >= 2 ? (short - 1) * 2 : 0;
+    const rest = restingHr(state) || 60, e = state.runs.filter(r => !r.sim && !r.est && r.src !== 'phone' && catOf(r) === 'easy' && r.hr > rest + 25 && r.km > 2 && r.date <= t && !((r.temp || 0) > 24)).sort(byDate);
+    const cur = e[e.length - 1], same = e.filter(r => !!r.tread === !!cur.tread), now = same.filter(r => diff(t, r.date) <= 21 && diff(r.date, last.date) >= 14).slice(-6), was = same.filter(r => Math.abs(diff(r.date, last.date)) < 14), g = r => runV(r) / (r.hr - rest);
+    const eff = now.length >= 4 && was.length >= 3 ? Math.round((median(now.map(g)) / median(was.map(g)) - 1) * 1000) / 10 : null, most = Math.min(4, 2 + Math.max(0, Math.floor((diff(t, last.date) - 28) / 28))), bySpeed = !short && eff >= 3 ? Math.min(most, Math.round(eff * 5) / 10) : 0;
+    return { pct: slower ? -slower : Math.min(4, nudge + bySpeed), eff, bySpeed, short: Math.round(short), of: V.length };
+  }
+
   function fitness(state) {
     const s = state.settings, out = {}, log = thresholdLog(state), last = log[log.length - 1];
     if (last) {
       // Three clean step-ups since the last test nudge pace by 1%, at most 2%.
       const ups = verdicts(state).filter(x => x.date > last.date && x.v === 'up' && x.run.rpe && x.run.rpe < x.target).length;
-      out.nudge = Math.min(2, Math.floor(ups / 3)); out.lt2v = last.v * (1 + out.nudge / 100); out.paceSrc = last.src; out.paceDate = last.date; out.paceAge = diff(state.today, last.date);
+      out.nudge = Math.min(2, Math.floor(ups / 3)); out.track = tracked(state, last, out.nudge); out.lt2v = last.v * (1 + out.track.pct / 100);
+      // What races and goals are judged on: never raised by heart rate alone, only by results.
+      out.fitV = Math.min(out.lt2v, last.v * (1 + out.nudge / 100)); out.paceSrc = last.src; out.paceDate = last.date; out.paceAge = diff(state.today, last.date);
     }
     const k = ANCHOR[s.sex] || ANCHOR.x;
     const tHr = state.runs.filter(r => r.type === 'test' && r.testMin >= 25 && r.testHr > 100).sort(byDate).pop();
@@ -122,7 +139,7 @@
     else if (s.age > 0) { out.hrmax = 208 - 0.7 * s.age; out.lt2hr = out.hrmax * k[1]; out.hrSrc = 'your age'; out.hrErr = 12; }
     if (out.lt2hr) out.lt1hr = out.lt2hr * k[0] / k[1];
     if (out.lt2v) {
-      out.vdot = vdotFromThreshold(out.lt2v); out.easyTop = Z.easy.v[1];
+      out.vdot = vdotFromThreshold(out.fitV); out.easyTop = Z.easy.v[1];
       // Personal correction: what speed do your own easy runs give at the easy ceiling?
       const rest = restingHr(state) || 60, easy = state.runs.filter(r => !r.sim && !r.est && catOf(r) === 'easy' && r.hr > rest + 25 && r.km > 2 && diff(state.today, r.date) <= 42).sort(byDate).slice(-8);
       if (out.lt1hr && easy.length >= 3 && out.hrErr < 12) {
@@ -137,7 +154,7 @@
     const z = {}, lt1 = f.lt2hr ? f.lt1hr / f.lt2hr : 0.89, shift = (f.easyTop || Z.easy.v[1]) / Z.easy.v[1];
     for (const k in Z) {
       const d = Z[k], soft = k === 'easy' || k === 'recovery';
-      z[k] = { ...d, v: f.lt2v && d.v ? d.v.map(x => x * f.lt2v * (soft ? shift : 1)) : null, hr: f.lt2hr && d.hr ? d.hr.map(x => Math.round(x * f.lt2hr * (soft ? lt1 / 0.89 : 1))) : null };
+      z[k] = { ...d, v: f.lt2v && d.v ? d.v.map(x => x * (k === 'hm' ? f.fitV ?? f.lt2v : f.lt2v) * (soft ? shift : 1)) : null, hr: f.lt2hr && d.hr ? d.hr.map(x => Math.round(x * f.lt2hr * (soft ? lt1 / 0.89 : 1))) : null };
     }
     return z;
   }
@@ -214,7 +231,7 @@
     else m.push({ k: 'HRV', none: 1, v: fresh ? Math.round(b.last.hrv) + ' ms' : 'No data', note: b.n < b.need ? `Night ${b.n} of ${b.need} toward your normal range.` : 'Nothing from last night yet.' });
     if (chk.fatigue || chk.sore) { const x = Math.max(chk.fatigue || 0, chk.sore || 0); m.push({ k: 'How you feel', bad: x > 5, v: x + ' of 7', note: x > 5 ? 'Above 5 counts as under-recovered.' : 'In the normal range.' }); }
     else m.push({ k: 'How you feel', none: 1, v: 'Not rated', note: 'Rate fatigue and soreness above.' });
-    const ef = r => runV(r) / r.hr, er = state.runs.filter(r => !r.sim && !r.est && r.hr > 0 && r.km > 2 && catOf(r) === 'easy').sort((a, c) => a.date < c.date ? 1 : -1);
+    const ef = r => runV(r) / r.hr, er = state.runs.filter(r => !r.sim && !r.est && r.hr > 0 && r.km > 2 && catOf(r) === 'easy' && !((r.temp || 0) > 24)).sort((a, c) => a.date < c.date ? 1 : -1);
     const cur = er[0] && diff(t, er[0].date) <= 5 ? er[0] : null, base = cur ? er.filter(r => r !== cur && diff(cur.date, r.date) <= 14 && !!r.tread === !!cur.tread) : [], trend = aerobic(state);
     if (cur && base.length >= 2) { const x = Math.round(cur.hr * (mean(base.map(ef)) / ef(cur) - 1)); m.push({ k: 'Heart rate at pace', bad: x >= 4 || trend != null && trend <= -3, v: (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x) + ' bpm', note: x >= 4 ? 'The same pace cost more than in your last two weeks.' : 'In line with your last two weeks.' }); }
     else m.push({ k: 'Heart rate at pace', none: 1, v: 'No data', note: 'Needs three easy runs with heart rate in two weeks.' });
@@ -235,7 +252,7 @@
   const PACE_OF_GAIN = { near: 0.008, stretch: 0.015 };
   function goalOf(c, state) {
     const min = c.s.goalMin; if (!(min > 0) || c.finish) return null;
-    const v = HALF * 1000 / (min * 60), need = goalNeed(min), now = c.f.lt2v || null, weeks = Math.max(0, diff(c.race, c.today) / 7), blocks = Math.max(0, weeks - 2) / 4, gap = now ? need / now - 1 : null;
+    const v = HALF * 1000 / (min * 60), need = goalNeed(min), now = c.f.fitV || null, weeks = Math.max(0, diff(c.race, c.today) / 7), blocks = Math.max(0, weeks - 2) / 4, gap = now ? need / now - 1 : null;
     const real = state.runs.filter(r => !r.sim && r.date <= c.today).sort(byDate), ran = c.virtual ? null : real.find(r => r.type === 'race' && r.km > 18 && Math.abs(diff(r.date, c.race)) <= 1);
     // After 15 days off, the last result no longer describes today's fitness. It counts again after the next test.
     const from = c.f.paceDate > c.start ? c.f.paceDate : c.start, marks = [from, ...real.map(r => r.date).filter(x => x > from), c.today], off = Math.max(...marks.slice(1).map((x, i) => diff(x, marks[i]))), stale = off >= 15;
@@ -400,7 +417,30 @@
     if (!c.virtual && c.finish && (diff(t, c.start) < 14 || left > 21 && left <= 42) && c.reach < 10.5) out.push('A safe build gets your longest run to less than half the race distance by race day. Pick a later race, or enter a 5K or 10K this time.');
     const d28 = distribution(real, real.some(r => r.date === t) ? t : addDays(t, -1), 28); if (d28.total > 200 && (d28.thr + d28.spd) / d28.total > 0.22) { F.tooHard = 1; out.push('More than a fifth of your last 28 days was hard running, so the next hard day becomes easy.'); }
     if (c.ready.trend >= 5 && c.f.paceAge >= 42 && diff(c.race, t) > 42) { F.retest = 1; out.push(`You are ${c.ready.trend}% faster at the same heart rate than a month ago, so a test comes early to update your paces.`); }
-    return F;
+    const tr = c.f.track;
+    if (tr?.pct < 0) out.push(`${tr.short} of your last ${tr.of} paced sessions were too hard or cut short, so your training paces are ${-tr.pct}% slower until sessions go well again.`);
+    else if (tr?.bySpeed) out.push(`Your easy runs are ${tr.eff}% faster at the same heart rate than around your last result, so your training paces are ${tr.pct}% quicker. The next test confirms it.`);
+    weekLoad(state, c, F, real); return F;
+  }
+
+  // How big this week should be: smaller, the same, as planned or a little more. After Nuuttila 2022, where load moved by these markers:
+  // down by 25%, kept, or up by 5%. Two warnings make the week lighter, one keeps it level, and only good signs all round add to it.
+  // Heart rate at pace counts only as a second warning: alone, a rise is too unclear to act on (Buchheit 2014).
+  function weekLoad(state, c, F, real) {
+    const t = c.today, ws = weekStart(t, c.wend), w = Math.round(diff(c.wsR, ws) / 7), within = (d, n) => d <= t && diff(t, d) < n;
+    if (w < 3 || F.down || F.hold || F.gap >= 4 || diff(t, c.start) < 14) return;   // the taper, pain and breaks have their own rules
+    const mk = k => c.ready.markers.find(m => m.k === k) || {}, checks = state.checks.filter(x => within(x.date, 7)), easy = real.filter(r => catOf(r) === 'easy' && within(r.date, 7));
+    const tired = new Set([...checks.filter(x => Math.max(x.fatigue || 0, x.sore || 0) > 5), ...easy.filter(r => r.rpe >= 5)].map(x => x.date)).size;
+    const signs = [mk('HRV').bad && 'heart rate variability is below your normal', tired >= 2 && 'you felt tired or sore on several days', mk('Heart rate at pace').bad && 'the same pace costs more heartbeats', F.V.some(x => within(x.date, 7) && ['down', 'miss'].includes(x.v)) && 'a hard session fell short'].filter(Boolean);
+    const wk = k => kmIn(real, addDays(ws, -7 * k), addDays(ws, 6 - 7 * k)), before = Math.max(wk(2), wk(3), wk(4)), rested = before > 0 && wk(1) < before * 0.8;
+    const say = signs.join(' and '), Say = say.charAt(0).toUpperCase() + say.slice(1);
+    // One lighter week at a time: after one, the week holds instead of shrinking again.
+    if (signs.length >= 2 && !rested) { F.down = F.strain = 1; F.notes.push(`${Say}. This week steps back by a quarter with no more hard work, so you can recover.`); return; }
+    const away = [...Array(28)].map((_, k) => isOff(c, addDays(t, -k)) ? k : 99), n = c.proven ? c.n : 3, ran = d => real.filter(r => within(r.date, d + 1) && r.date < t).length;
+    const missed = Math.min(...away) >= 14 && ran(14) < Math.ceil(n * 2 * 0.6);
+    const alone = signs.length === 1 && mk('Heart rate at pace').bad; if (signs.length && !alone || missed) { F.steady = `${signs.length && !alone ? Say : 'Several runs were missed in the last two weeks'}, so this week holds its distance instead of growing.`; return; }
+    const pain = [...real, ...state.checks].some(x => x.pain >= 1 && within(x.date, 28)), rated = easy.filter(r => r.rpe).length >= 2 || checks.some(x => x.fatigue);
+    if (c.proven && !c.finish && diff(t, c.start) >= 28 && !pain && rated && c.ready.trend != null && c.ready.trend >= 0 && !signs.length && c.ready.level === 'go' && Math.min(...away) === 99 && ran(28) >= n * 4 * 0.85 && !F.notes.some(x => /drifted|above your easy limit|hard running/.test(x))) F.push = 1;
   }
 
   // Time off of 8 days or more, real or planned. BACK is the share of the old level to return to, week by week. CALM is the days without hard running.
@@ -459,11 +499,13 @@
     if (lay) { const far = f => Math.max(0, ...l30.filter(f).map(x => x[0])), old = far(x => x[1] < lay.on) * lay.f, now = far(x => x[1] >= lay.on); longest = l30.length ? Math.max(old, now) : Math.min(longest, 4); cap = l30.length ? Math.max(old, now * 1.1) : longest; }
     if (lay) { const old = runs.filter(r => r.date < lay.on), since = runs.filter(r => r.date >= lay.on), was = Math.max(0, ...known, ...[5, 4, 3, 2, 1].map(k => kmIn(old, ...week(k)))), now = Math.max(0, ...[3, 2, 1].map(k => kmIn(since, ...week(k)))); lim = Math.max(was * lay.f, now * 1.1, now + 2); }
     T = Math.min(T, lim);
+    // Above the planned line only while the runner is absorbing the work, 5% at a time, and never past 10% over the planned peak.
+    if (cur && !lay && w >= 3) { if (F.steady) T = Math.min(T, prev); else if (F.push) { const up = Math.min(prev * 1.05, c.peak * 1.1, lim); if (up > T) { T = up; F.pushed = 1; } } }
     const top = Math.max(c.base, ...[35, 28, 21, 14, 7].map(d => kmIn(runs, addDays(ws, -d), addDays(ws, 6 - d))), 0);
     const down = w >= 5 && w % 4 === 1 && i >= 2 && longest >= 4 && !(lay && lay.k <= 2) || cur && F.down;   // runs under 4 km and the first weeks back are light already
     if (w === 2) T = Math.min(top * 0.9, Math.max(top * 0.7, hist[2] * 0.95)); if (w === 1) T = top * 0.65; if (w <= 0) T = top * 0.4; if (down) T = Math.min(T, prev) * 0.75; if (lay) T = Math.min(T, lim);
     let long = Math.min(longLine, cap, km(w === 4 ? LONG_MAX : 150, c.vE)); if (down || w === 2) long *= 0.75; if (w === 1) long = Math.min(c.lead < 6 ? 8 : 13, long * 0.62); if (w === 0) long = 0;
-    if (cur) { if (F.longX) long *= F.longX; if (F.longHold) long = Math.min(long, Math.max(F.longHold, 5)); }
+    if (cur) { if (F.longX) long *= F.longX; if (F.longHold) long = Math.min(long, Math.max(F.longHold, 5)); if (F.steady) long = Math.min(long, longest); }
     return { w, phase, i, T: Math.max(T, 8), long: Math.max(long, w === 0 ? 0 : Math.min(down ? 3 : 4, cap)), longest, cap, lay, clip: runs.some(r => r.date < ws && diff(addDays(ws, 6), r.date) <= 30 && c.credit.get(r) < r.km - 0.3), back: !!lay && !l30.length, down: !!down };
   }
 
@@ -588,7 +630,7 @@
           else {
             if (reduce) why.push(`${R.bad} recovery markers are off, so this long run is easy and 25% shorter.`);
             x = reduce ? build(c, 'long', { km: tg.long, cut, walk: c.finish || !c.proven && tg.longest < 10 }) : longPlan;
-            why.push(w === 1 ? 'Shorter on purpose. The work is done and the race is a week away.' : down ? cur && F.down ? 'Shorter this week because two hard sessions fell short.' : 'Every fourth week steps back by a quarter so the training can sink in.' : tg.lay ? 'Shorter than before your break on purpose. It builds back over the next weeks.' : tg.clip ? 'One run went far past the plan, so this builds from the distance you were ready for.' : tg.long >= tg.cap - 0.05 ? 'This is 10% past your longest run in the last 30 days, which is the limit.' : tg.long > tg.longest ? 'A small step past your longest recent run, inside the 10% limit.' : 'Steady distance that keeps you on the road to 13.1.');
+            why.push(w === 1 ? 'Shorter on purpose. The work is done and the race is a week away.' : down ? cur && F.down ? F.strain ? 'Shorter this week because several signs say you need recovery.' : 'Shorter this week because two hard sessions fell short.' : 'Every fourth week steps back by a quarter so the training can sink in.' : tg.lay ? 'Shorter than before your break on purpose. It builds back over the next weeks.' : tg.clip ? 'One run went far past the plan, so this builds from the distance you were ready for.' : tg.long >= tg.cap - 0.05 ? 'This is 10% past your longest run in the last 30 days, which is the limit.' : tg.long > tg.longest ? 'A small step past your longest recent run, inside the 10% limit.' : 'Steady distance that keeps you on the road to 13.1.');
             if (x.sid === 'longhm') why.push('Only the finish is at race effort. It counts as one of your hard days.'); if (x.min >= 90) why.push('Over 90 minutes, so practice taking in 30 to 60 g of carbohydrate an hour.');
             if (over) why.push('You have already run more than this week planned, so the long run is shorter.');
             if (cur && F.longX) why.push('Shortened because your heart rate drifted on the last one.'); else if (cur && F.longHold) why.push('Same distance as last time because your heart rate drifted.');
@@ -632,7 +674,7 @@
   function plan(state) {
     const c = context(state); c.credit = credits(c, state.runs.filter(r => !r.sim && r.date <= c.today).sort(byDate)); const F = flags(state, c), ws = weekStart(c.today, c.wend); let runs = state.runs.filter(r => r.date <= c.today).sort(byDate); const weeks = [];
     const last = Math.max(0, Math.round(diff(c.wsR, ws) / 7));
-    for (let i = 0; i <= last || i < 2; i++) { const W = buildWeek(c, state, runs, addDays(ws, 7 * i), F); weeks.push(W); runs = runs.concat(W.made || []); if (i > 60) break; }
+    for (let i = 0; i <= last || i < 2; i++) { const W = buildWeek(c, state, runs, addDays(ws, 7 * i), F); weeks.push(W); if (!i && F.steady && !W.down && !W.lay) F.notes.push(F.steady); if (!i && F.pushed && !W.down) F.notes.push('You are absorbing the training well, so this week goes up to 5% past your recent best, inside every safety limit.'); runs = runs.concat(W.made || []); if (i > 60) break; }
     // A stop from an earlier day holds until a new check-in clears it.
     if (F.hold) Object.assign(c.ready, { level: 'stop', hold: F.hold });
     const all = weeks.flatMap(w => w.days.map(d => ({ ...d, w: w.w, phase: w.phase }))), next7 = all.filter(d => d.date >= c.today).slice(0, 7), today = next7[0];
