@@ -9,7 +9,7 @@ A free half marathon coach for the phone. It plans each day from finished runs, 
 - **Street images** behind a route come from OpenStreetMap, only after someone asks for them.
 - **Weather** comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, free for non-commercial use). It starts with San Jose. A runner's own area is used only after a tap, rounded to one decimal of a degree. It never changes the plan, and it can be turned off.
 - **Every workout is a landscape.** Its hard parts are the hills, and a quail runs through it. `world.js` draws them all.
-- **Every workout is a stage** on the road to race day. Cousins can share a leaderboard, by choice: a name, a small photo, stages done and stages in the plan go to a Firebase database (free Spark plan), and nothing else. A crew is a 12 character code. `tools/crew/firestore.rules` holds the rules that database must have.
+- **Every workout is a stage** on the road to race day. Cousins can share a leaderboard, by choice: a name, a small photo, stages done, stages in the plan and the share of the plan run lately go to a Firebase database (free Spark plan), and nothing else. A crew is a 12 character code. `tools/crew/firestore.rules` holds the rules that database must have.
 - **It is not medical advice.**
 
 ## Put it online once

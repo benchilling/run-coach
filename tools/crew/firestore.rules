@@ -1,16 +1,17 @@
 rules_version = '2';
 // The cousins' board. Paste this in the Firebase console: Firestore Database, Rules, Publish.
 // A crew is a 12 character code that only its members know. Nobody can list the crews.
-// Each phone can write only its own line, and only a name, a small photo and two counts.
+// Each phone can write only its own line, and only a name, a small photo, two counts and a percentage.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /crews/{code}/runners/{uid} {
       function crew() { return request.auth != null && code.matches('^[A-HJ-NP-Z2-9]{12}$'); }
       function fine(d) {
-        return d.keys().hasOnly(['name', 'photo', 'done', 'total']) && d.keys().hasAll(['name', 'done', 'total'])
+        return d.keys().hasOnly(['name', 'photo', 'done', 'total', 'share']) && d.keys().hasAll(['name', 'done', 'total'])
           && d.name is string && d.name.size() > 0 && d.name.size() <= 24
           && d.done is int && d.done >= 0 && d.done <= 500
           && d.total is int && d.total >= 0 && d.total <= 500
+          && (!('share' in d) || d.share is int && d.share >= 0 && d.share <= 100)
           && (!('photo' in d) || d.photo is string && d.photo.size() <= 40000 && d.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'));
       }
       allow read: if crew();

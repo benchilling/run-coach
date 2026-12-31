@@ -414,7 +414,7 @@ Build the plan first. Then three steps: account, Companion, paste the key. The s
 | Notifications and Home Screen widgets | The first needs a server, the second an App Store app | A repeating phone reminder on your run days |
 | Calendar file of the plan | The plan changes daily and a downloaded file would not | Workouts sent to the watch stay up to date |
 | Accounts or cloud backup | It means holding other people's health data | Save the backup file to a cloud folder |
-| Streaks and pace rankings | They reward running through pain and shame rest days | The owner chose a leaderboard of stages on 2026-12-31, where extra runs earn nothing and missed runs cost nothing |
+| Streaks and pace rankings | They reward running through pain and shame rest days | The owner chose a leaderboard on 2026-12-31, ranked by share of each runner's own plan, where extra runs earn nothing and pain, illness and time off cost nothing |
 | Weight and calories | Little gain for a half marathon and real harm for some | None offered |
 
 ## 5. How we will know it worked
