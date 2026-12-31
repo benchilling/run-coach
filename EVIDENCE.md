@@ -202,6 +202,28 @@ If the break was for injury or illness, symptoms and clinician advice replace th
 | Strict tapers do better in recreational marathoners | 3 week strict taper 2.6% faster than minimal | [Smyth 2021](https://pubmed.ncbi.nlm.nih.gov/34651125/) [A] | 158,000 marathoners | Moderate, observational, marathon |
 | The one half marathon trial found no speed gain | No difference; less muscle damage | [Child 2000](https://pubmed.ncbi.nlm.nih.gov/10950440/) [A] | 14 men running about 1:26, one week taper with volume cut 85% | Weak |
 
+### Q8. Coaching practice and wider sources (added 2026-12-31)
+
+| Claim | Number | Source | Population | Strength |
+|---|---|---|---|---|
+| World-class runners keep most volume easy and taper briefly | At least 80% easy; taper 7 to 10 days | [Haugen 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8975965) [A] | World-class; literature plus training that produced results | Coaching practice |
+| Champion coaches rarely stack hard days or run intervals to failure | 12 coaches, more than 350 championship medals | [Tønnessen 2024](https://link.springer.com/10.1007/s40279-024-02067-4) [FT] | Elite, eight endurance sports | Coaching practice |
+| Controlled threshold intervals | "No controlled studies have tested" the model | [Casado 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10000870/) [FT] | Elite 1500 m and 5000 m | Coaching practice |
+| What published marathon plans share | 92 plans: pyramidal; peak 3 to 4 weeks out; about 50% less in race week | [Knopp 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11065819/) [FT] | Marathon plans | Coaching practice |
+| Strength coaches lighten every 4 to 6 weeks | 7 days, less volume; may be planned or by feel | [Bell 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/) [FT] | Strength sports, not running | Coaching practice, indirect |
+| Threshold emphasis first, faster work later | 5 km gain about 1.5% against 0.6 to 1.1% for other orders | [Filipas 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9299127/) [FT] | 60 well-trained men | Weak to moderate |
+| Some runners still carry strength and gait changes 24 h after intervals | 6 x 800 m; most had recovered, a minority had not | [Riazati 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9201250/) [FT] | 20 masters club runners | Weak. Fits a gap longer than one day, does not prove 48 h |
+| Race formulas suit the half marathon | Good for the half, too fast for the marathon | [Vickers 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509) [FT] | 2,303 recreational | Moderate. Tested Riegel's formula, not the one used here |
+| Sleep of 6 h or less costs endurance | -5.55% (-8.12 to -2.99) | [Craven 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9584849/) [FT] | 69 publications | Moderate |
+| Session effort ratings are a usable load measure | 36 validity studies | [Haddad 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5673663/) [FT] | Many sports | Moderate |
+| Activity with watched pain did no harm in tendon rehab | 38 patients, no difference between groups | [Silbernagel 2007](https://search.pedro.org.au/search-results/record-detail/18389) [A] | Achilles tendinopathy | Weak for healthy runners |
+| Pain advice given to runners in a trial | At most 2 of 10, gone within 60 min | [Esculier 2016, protocol](https://bmcmusculoskeletdisord.biomedcentral.com/track/pdf/10.1186/s12891-015-0859-9) [FT] | Knee pain | Practice, trial protocol |
+| Fever points to a more severe infection that needs a clinician | n/a | [IOC 2022](https://bjsm.bmj.com/content/early/2022/07/21/bjsports-2022-105759) [FT] | Athletes | Expert consensus |
+| Pace per heartbeat falls late in long races | From about 25 km; smaller falls go with faster times | [Marathon decoupling 2022](https://link.springer.com/article/10.1007/s40279-022-01680-5) [FT] | 82,303 marathoners | Moderate, observational |
+| Carbohydrate during long runs | Up to about 60 g an hour for 2 to 3 h | [Jeukendrup 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4008807) [FT] | Review | Moderate |
+
+One rule changed because of this search: six hours of sleep or less is now a warning sign. Before, the limit was 5.5 hours. Under 5.5 hours still moves a hard session.
+
 ---
 
 ## 3. Recommended limits

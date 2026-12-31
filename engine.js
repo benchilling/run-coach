@@ -237,8 +237,9 @@
     else m.push({ k: 'Heart rate at pace', none: 1, v: 'No data', note: 'Needs three easy runs with heart rate in two weeks.' });
     const rp = days.filter(d => d !== now && d.rhr > 0).map(d => d.rhr);
     if (now?.rhr > 0 && rp.length >= 5) { const n = median(rp); m.push({ k: 'Resting heart rate', bad: now.rhr >= n + 5, v: Math.round(now.rhr) + ' bpm', note: `Your normal is ${Math.round(n)}.` }); }
-    const short = now?.sleep > 0 && now.sleep < 5.5;
-    if (now?.sleep > 0) m.push({ k: 'Sleep', bad: short, v: Math.floor(now.sleep) + 'h ' + String(Math.round(now.sleep % 1 * 60) % 60).padStart(2, '0') + 'm', note: short ? 'Under 5h 30m.' : 'Enough to train on.' });
+    // Six hours or less is the sleep loss that cut endurance by 5.6% on average (Craven 2022): a warning. Under 5.5 also moves a hard session.
+    const short = now?.sleep > 0 && now.sleep < 5.5, little = now?.sleep > 0 && now.sleep <= 6;
+    if (now?.sleep > 0) m.push({ k: 'Sleep', bad: little, v: Math.floor(now.sleep) + 'h ' + String(Math.round(now.sleep % 1 * 60) % 60).padStart(2, '0') + 'm', note: little ? 'Six hours or less counts as short.' : 'Enough to train on.' });
     const bad = m.filter(x => x.bad).length, known = m.filter(x => !x.none).length; let level = !known ? 'unknown' : bad >= 2 ? 'reduce' : bad ? 'watch' : 'go';
     if (chk.pain >= 4 || chk.ill === 'fever') level = 'stop'; else if (chk.pain >= 1 || chk.ill === 'cold') level = 'reduce';
     return { level, markers: m, bad, known, short, trend, pain: chk.pain || 0, ill: chk.ill === 'none' ? '' : chk.ill || '', checked: !!(chk.fatigue || chk.sore || chk.pain != null) };
@@ -734,7 +735,7 @@
     out.pred = log.map(x => { const l = Math.max(0, ...real.filter(r => r.date <= x.date && diff(x.date, r.date) <= 30).map(r => r.km)), p = predict(vdotFromThreshold(x.v), l, kmIn(real, addDays(x.date, -27), x.date) / 4); return { date: x.date, lo: p.lo, hi: p.hi, why: x.src }; });
     if (P.predict && log.length) { const p = out.pred[out.pred.length - 1]; if (p.date !== c.today) out.pred.push({ date: c.today, lo: P.predict.lo, hi: P.predict.hi, why: P.predict.k < 0.05 ? 'long runs near race distance' : c.f.nudge ? 'clean step-ups in training' : 'unchanged' }); else Object.assign(p, { lo: P.predict.lo, hi: P.predict.hi }); }
     out.nights = state.days.filter(d => d.src === c.s.recoverySrc && d.date <= c.today).sort(byDate).map(d => ({ date: d.date, hrv: d.hrv || null, rhr: d.rhr || null, sleep: d.sleep || null })); out.band = band(state);
-    const rn = state.days.filter(d => d.src === c.s.recoverySrc && d.rhr > 0 && diff(c.today, d.date) <= 28 && d.date < c.today).map(d => d.rhr); out.rhrNormal = rn.length >= 5 ? median(rn) : null; out.rhrFlag = out.rhrNormal ? out.rhrNormal + 5 : null; out.sleepFlag = 5.5; out.race = P.race; out.goal = P.goal ? { min: P.goal.min, need: P.goal.need } : null; return out;
+    const rn = state.days.filter(d => d.src === c.s.recoverySrc && d.rhr > 0 && diff(c.today, d.date) <= 28 && d.date < c.today).map(d => d.rhr); out.rhrNormal = rn.length >= 5 ? median(rn) : null; out.rhrFlag = out.rhrNormal ? out.rhrNormal + 5 : null; out.sleepFlag = 6; out.race = P.race; out.goal = P.goal ? { min: P.goal.min, need: P.goal.need } : null; return out;
   }
 
   // Same run recorded by both devices: same date, similar duration and distance.

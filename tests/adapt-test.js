@@ -22,6 +22,8 @@ const plain = () => { const s = season('base', { goalMin: G9 }).st; s.today = da
   ok(said(one, /holds its distance/) && one.weeks[0].plan <= calm.weeks[0].plan + 0.01, 'one warning holds the week'); ok(two.weeks[3].plan > two.weeks[0].plan, 'and the build goes on afterwards'); }
 { const s = copy(P0), cut = C.addDays(s.today, -13); s.runs = s.runs.filter((r, i) => r.date < cut || i % 3 === 0); const P = C.plan(s); ok(said(P, /Several runs were missed/) || P.ctx && said(P, /days since/), 'missed runs hold the week'); s.settings.off = [{ from: cut, to: C.addDays(s.today, -3), why: 'away' }]; ok(!said(C.plan(s), /Several runs were missed/), 'planned time off is not a missed run'); }
 
+{ const nap = h => { const s = mk({}); s.days.push({ id: 'z', src: 'coros', date: s.today, sleep: h, rhr: 55 }); return C.readiness(s); }; ok(nap(6).markers.some(m => m.k === 'Sleep' && m.bad) && !nap(6).short && nap(5).short && !nap(6.5).markers.some(m => m.k === 'Sleep' && m.bad), 'six hours is a warning, under 5.5 moves hard work'); }
+
 // 3. Whole seasons with a body that answers: heart rate follows real fitness, tests show it.
 const body = (gain, start = 1, tests = true) => (i, st, p, w) => {
   if (p === 'pre') return { check: { fatigue: 2, sore: 2, pain: 0 } }; if (!tests && ['test', 'tuneup'].includes(w.type)) return { skip: 1 };
