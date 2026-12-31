@@ -1,7 +1,7 @@
 // Coaching engine: pure functions, no page access. Spec: research/training.md
 // Units inside: speed m/s, distance km, time minutes, heart rate bpm, dates local YYYY-MM-DD.
 (function (root) {
-  const VERSION = '3.8', DAY = 864e5, KM_MI = 1.609344, HALF = 21.0975;
+  const VERSION = '3.9', DAY = 864e5, KM_MI = 1.609344, HALF = 21.0975;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const sum = a => a.reduce((s, x) => s + x, 0), mean = a => sum(a) / a.length;
   const median = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
@@ -486,12 +486,25 @@
     const out = { lay: {}, tight }; if (r) S.forEach((x, n) => { out.lay[r.at[n]] = x.k; if (x.tight) tight.add(r.at[n]); }); if (placed.size > 4000) placed.clear(); placed.set(key, out); return out;
   }
 
+  // Past race distance. For a runner with a goal time and a long runway, three long runs of 14 to 16 miles, eight, six and four weeks out.
+  // In 556 half marathoners a longest run over 21 km went with a finish 3.9 minutes faster than 15 to 21 km (Fokkema 2020), an association.
+  // Each one has to be earned: 13 miles already run without strain, four regular weeks, no pain for 28 days, and time for it.
+  const FAR = { 8: 22.6, 6: 24.2, 4: 25.75 }, FULL = 20.5, farOn = c => c.strong && c.proven && !c.finish && c.n >= 4 && c.s.far !== 'off' && km(LONG_MAX, c.vE) >= 22.5;
+  function farRun(c, runs, ws, w, lay) {
+    if (!FAR[w] || !farOn(c) || lay) return 0; const end = addDays(ws, 6), near = (d, n) => d <= end && diff(end, d) < n;
+    const last = runs.filter(r => r.date < ws && isLong(r) && (c.credit.get(r) ?? r.km) >= FULL && diff(ws, r.date) <= 42).sort(byDate).pop(); if (!last) return 0;
+    if (!last.sim && (last.rpe >= (last.type === 'longhm' ? 8 : 6) || !(last.temp > 24) && (last.drift ?? drift(last)) > 5)) return 0;
+    if ([...runs, ...c.checks].some(x => x.pain >= 1 && near(x.date, 28 + 7))) return 0;
+    if ([1, 2, 3, 4].some(k => runs.filter(r => r.date >= addDays(ws, -7 * k) && r.date <= addDays(ws, 6 - 7 * k)).length < 3)) return 0;
+    return Math.min(FAR[w], km(LONG_MAX, c.vE));
+  }
+
   // Volume for one week, given what has happened (or is simulated) before it.
   function weekTargets(c, runs, ws, F, cur, first) {
     const w = Math.round(diff(c.wsR, ws) / 7), phase = phaseOf(w), i = Math.round(diff(ws, c.ws0) / 7);
     const t = c.w0 > 4 ? clamp(i / (c.w0 - 4), 0, 1) : 1, tl = c.w0 > 3 ? clamp(i / (c.w0 - 3), 0, 1) : 1;
     const hist = [21, 14, 7].map(d => kmIn(runs, addDays(ws, -d), addDays(ws, 6 - d))), known = i < 3 ? [c.base] : [], prev = Math.max(0, ...hist, ...known);
-    let T = c.base + (c.peak - c.base) * (c.strong ? early(t) : t), longLine = c.strong ? c.l0 + (21.5 - c.l0) * early(tl) : c.l0 + (21 - c.l0) * tl;
+    let T = c.base + (c.peak - c.base) * (c.strong ? early(t) : t), longLine = c.strong ? c.l0 + (21.5 - c.l0) * (farOn(c) && c.w0 >= 24 ? early(clamp(i / (c.w0 - 12), 0, 1)) : early(tl)) : c.l0 + (21 - c.l0) * tl;
     const lay = layoff(runs, ws, first || ws), week = k => [addDays(ws, -7 * k), addDays(ws, 6 - 7 * k)];
     let lim = Math.max(prev * 1.1, prev + 2);
     const l30 = runs.filter(r => diff(addDays(ws, 6), r.date) <= 30 && r.date < ws).map(r => [c.credit.get(r) ?? r.km, r.date]); if (c.typed > 0 && diff(addDays(ws, 6), c.start) <= 30) l30.push([c.typed, '']);
@@ -505,9 +518,12 @@
     const top = Math.max(c.base, ...[35, 28, 21, 14, 7].map(d => kmIn(runs, addDays(ws, -d), addDays(ws, 6 - d))), 0);
     const down = w >= 5 && w % 4 === 1 && i >= 2 && longest >= 4 && !(lay && lay.k <= 2) || cur && F.down;   // runs under 4 km and the first weeks back are light already
     if (w === 2) T = Math.min(top * 0.9, Math.max(top * 0.7, hist[2] * 0.95)); if (w === 1) T = top * 0.65; if (w <= 0) T = top * 0.4; if (down) T = Math.min(T, prev) * 0.75; if (lay) T = Math.min(T, lim);
-    let long = Math.min(longLine, cap, km(w === 4 ? LONG_MAX : 150, c.vE)); if (down || w === 2) long *= 0.75; if (w === 1) long = Math.min(c.lead < 6 ? 8 : 13, long * 0.62); if (w === 0) long = 0;
+    let long = Math.min(longLine, cap, km(w === 4 ? LONG_MAX : 150, c.vE)); 
+    // Race distance is reached by 12 weeks out, then the runs past it. The long runs between them come down, so no two big ones are a week apart.
+    const farther = down ? 0 : farRun(c, runs, ws, w, lay), hard = w < 8 && w > 2 && runs.some(r => r.km > 21.6 && r.type !== 'race' && r.date < ws && diff(ws, r.date) <= 7); if (farther) long = Math.max(long, Math.min(farther, cap)); else if (hard) long = Math.min(long, 18);
+    if (down || w === 2) long *= 0.75; if (w === 1) long = Math.min(c.lead < 6 ? 8 : 13, long * 0.62); if (w === 0) long = 0;
     if (cur) { if (F.longX) long *= F.longX; if (F.longHold) long = Math.min(long, Math.max(F.longHold, 5)); if (F.steady) long = Math.min(long, longest); }
-    return { w, phase, i, T: Math.max(T, 8), long: Math.max(long, w === 0 ? 0 : Math.min(down ? 3 : 4, cap)), longest, cap, lay, clip: runs.some(r => r.date < ws && diff(addDays(ws, 6), r.date) <= 30 && c.credit.get(r) < r.km - 0.3), back: !!lay && !l30.length, down: !!down };
+    return { w, phase, i, T: Math.max(T, 8), long: Math.max(long, w === 0 ? 0 : Math.min(down ? 3 : 4, cap)), longest, cap, lay, far: long > 21.6, clip: runs.some(r => r.date < ws && diff(addDays(ws, 6), r.date) <= 30 && c.credit.get(r) < r.km - 0.3), back: !!lay && !l30.length, down: !!down };
   }
 
   const CORE = { before: 'Before you run, do 15 minutes of hip and core work: bridges, side planks and step-ups. Twice a week is enough.', after: 'Do 15 minutes of hip and core work after this run, not before it: bridges, side planks and step-ups.', rest: 'A good day for 15 minutes of hip and core work: bridges, side planks and step-ups.' };
@@ -631,7 +647,7 @@
           else {
             if (reduce) why.push(`${R.bad} recovery markers are off, so this long run is easy and 25% shorter.`);
             x = reduce ? build(c, 'long', { km: tg.long, cut, walk: c.finish || !c.proven && tg.longest < 10 }) : longPlan;
-            why.push(w === 1 ? 'Shorter on purpose. The work is done and the race is a week away.' : down ? cur && F.down ? F.strain ? 'Shorter this week because several signs say you need recovery.' : 'Shorter this week because two hard sessions fell short.' : 'Every fourth week steps back by a quarter so the training can sink in.' : tg.lay ? 'Shorter than before your break on purpose. It builds back over the next weeks.' : tg.clip ? 'One run went far past the plan, so this builds from the distance you were ready for.' : tg.long >= tg.cap - 0.05 ? 'This is 10% past your longest run in the last 30 days, which is the limit.' : tg.long > tg.longest ? 'A small step past your longest recent run, inside the 10% limit.' : 'Steady distance that keeps you on the road to 13.1.');
+            why.push(w === 1 ? 'Shorter on purpose. The work is done and the race is a week away.' : down ? cur && F.down ? F.strain ? 'Shorter this week because several signs say you need recovery.' : 'Shorter this week because two hard sessions fell short.' : 'Every fourth week steps back by a quarter so the training can sink in.' : tg.lay ? 'Shorter than before your break on purpose. It builds back over the next weeks.' : tg.clip ? 'One run went far past the plan, so this builds from the distance you were ready for.' : tg.far && tg.long > 21.6 ? 'Past race distance on purpose. You have handled 13 miles well, and runners who go beyond it tend to finish faster. Keep it easy, and stop early if anything hurts.' : tg.long >= tg.cap - 0.05 ? 'This is 10% past your longest run in the last 30 days, which is the limit.' : tg.long > tg.longest ? 'A small step past your longest recent run, inside the 10% limit.' : 'Steady distance that keeps you on the road to 13.1.');
             if (x.sid === 'longhm') why.push('Only the finish is at race effort. It counts as one of your hard days.'); if (x.min >= 90) why.push('Over 90 minutes, so practice taking in 30 to 60 g of carbohydrate an hour.');
             if (over) why.push('You have already run more than this week planned, so the long run is shorter.');
             if (cur && F.longX) why.push('Shortened because your heart rate drifted on the last one.'); else if (cur && F.longHold) why.push('Same distance as last time because your heart rate drifted.');

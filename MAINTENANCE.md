@@ -30,12 +30,13 @@ For every training change, name the study or reason in the commit message and ad
 - An estimated distance, or one measured by a phone, never sets paces.
 - Between tests, training paces rise by at most 4%, and never on runs measured by a phone or estimated. Heart rate alone never lowers a pace, and never raises race pace, the finish range or the goal label.
 - A week goes above the planned line only by 5% at a time, to at most 10% over the planned peak, with no pain in 28 days and no warning sign. Every other limit still applies.
+- Long runs past race distance come only eight, six and four weeks out, at most 16 miles and 2 h 45 min. They need a goal, four runs a week, a run of 13 miles handled well in the last six weeks, four regular weeks and no pain for 28 days. The 10% rule still applies, and the long runs between them are shorter. A runner can switch them off.
 - Finish times are ranges, never promises. A goal that is out of reach is called that.
 
 ## Never break
 - Saved data lives in `localStorage` under `run-coach-v1`, the key under `run-coach-key`. There is no server copy. Old saved data must open in every new version.
 - Run types are saved by id: `easy, strides, recovery, long, longhm, sub, threshold, tempo, hm, hills, short, vo2, sharp, test, tuneup, race`. Never rename them.
-- Also saved in settings: `startOn`, `days`, `off`, `longDay`, `club`, `dev`, `hrvKind`, `tiles`, `wb`, `idle`, `connLater`, `wx`. In a run: `map` and `t0` (route), `est` (distance was estimated). All of them survive a backup.
+- Also saved in settings: `startOn`, `days`, `off`, `longDay`, `club`, `dev`, `hrvKind`, `tiles`, `wb`, `idle`, `connLater`, `wx`, `far`. In a run: `map` and `t0` (route), `est` (distance was estimated). All of them survive a backup.
 - `run-coach-rec` and `run-coach-rec-0`, `-1` and so on hold a recording that is not finished. They go only after the run is safely in the history or the runner deletes it.
 - Recording: time and distance stop together whenever the screen is off or another app is open. Every gap is told. Never fill one without a yes.
 - Guided runs: the words are in `guide.js`, the sound in `voice/`. A changed or new line needs a new recording (`tools/voice/README.md`), or `guide-test.js` fails. Never tell a runner to push through pain, and keep the line that says to stop for it in every hard session.

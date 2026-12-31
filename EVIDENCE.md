@@ -96,7 +96,7 @@ Compiled 2026-12-30. It is evidence for changing the plan, not orders. `MAINTENA
 | Claim | Number | Source | Population | Strength |
 |---|---|---|---|---|
 | More than 32 km a week goes with faster finishes | -4.19 (-6.52 to -1.85), read as minutes | [Half and full marathon cohort 2020](https://pubmed.ncbi.nlm.nih.gov/32421886/) [A] | 556 half marathoners | Moderate, observational |
-| A longest run over 21 km goes with faster finishes | -3.87 (-6.31 to -1.44), read as minutes | same [A] | same | Moderate, observational. Reference group not stated in abstract |
+| A longest run over 21 km goes with faster finishes | -3.87 (-6.31 to -1.44), minutes against a longest run of 15 to 21 km; 152 of 556 runners. New injury odds 0.83 (0.52 to 1.30) | [same](https://pmc.ncbi.nlm.nih.gov/articles/PMC7496388) [FT] | same | Moderate, observational. Under 15 km was no slower than 15 to 21 km (0.09, -3.39 to 3.58). Training was the month before a survey about two weeks before the race. 14.7% also entered the marathon |
 | Neither was linked to more injury | No association | same [A] | same | Weak to moderate |
 | Volume, fitness and body mass predict time | r = -0.53 for weekly distance; formula implies 1.9 min per extra 10 km a week | [Cohort 2023](https://pubmed.ncbi.nlm.nih.gov/37534223/) [A] | 134 men, mean 1:45 | Weak. Error of about 10 min per person; men only |
 | Monthly distance, average training pace and sleep quality predict a sub-1:45 | n/a | [Nomogram 2024](https://pubmed.ncbi.nlm.nih.gov/38685085/) [A] | 202 men | Weak |
@@ -106,6 +106,8 @@ Compiled 2026-12-30. It is evidence for changing the plan, not orders. `MAINTENA
 | Faster runners add easy volume, not hard volume | Strong correlation across 151,813 marathons | [Marathon data 2025](https://pubmed.ncbi.nlm.nih.gov/39616560/) [A] | Marathoners | Moderate as description, not causal |
 | Fitness rises almost linearly with total distance and falls as average intensity rises | Qualitative | [Emig 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7538888/) [FT] | About 14,000 watch users | Weak for cause |
 | Missing a week or more is costly | 5 to 8% slower marathon | [Training disruption study](https://pubmed.ncbi.nlm.nih.gov/36704260/) [A] | 300,000 marathoners | Moderate, observational |
+
+**Long runs past race distance (3.9).** The cohort supports going past 21 km but not a best distance: it cannot say if 26 km beats 22 km, and faster runners may simply train longer. No trial found. So 14 to 16 miles is an earned extra, not a must. The timing (eight, six and four weeks out), the 2 h 45 min limit and the entry rules are judgment.
 
 **Ranking (judgment):** 1. unbroken training; 2. weekly volume, aiming past 32 km for time-goal runners; 3. long run of 18 to 21 km; 4. one to two quality sessions with threshold emphasis; 5. frequency, mainly as a way to spread volume. Trials do not separate volume from long run length, so items 2 and 3 are close.
 
