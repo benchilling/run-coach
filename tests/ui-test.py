@@ -34,12 +34,12 @@ class ICU:
         if p.endswith('/events'): return await J(s.cal)
         return await J({}, 404)
 SIZES = {'closed': (466, 602), 'closed-narrow': (382, 640), 'open': (951, 669), 'open-portrait': (669, 951), 'half': (466, 368), 'iphone': (393, 740), 'laptop': (1280, 800), 'small': (320, 568)}
-fails = []
+fails = []; NEWS_V = re.search(r"NEWS = \[\{ v: '([^']+)'", open(HERE + '/app.js').read()).group(1)
 def check(c, m):
     if not c: fails.append(m); print('FAIL', m)
 async def page(b, size, days=None, seed=None, dark=False, icu='ok', key=False, sw=False):
     fx = json.loads(subprocess.check_output(['node', HERE + '/tests/fixture.js', str(days)])) if days is not None else None; data = None
-    if fx: fx['settings'].update({'goalMin': 117.985, 'seen': '3.0'}); data = {k: fx[k] for k in ('settings', 'runs', 'days', 'checks')}
+    if fx: fx['settings'].update({'goalMin': 117.985, 'seen': NEWS_V}); data = {k: fx[k] for k in ('settings', 'runs', 'days', 'checks')}
     if seed: data = {'settings': {}, 'runs': [], 'days': [], 'checks': [], **(data or {}), **seed}
     w, h = SIZES[size]; cx = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, color_scheme='dark' if dark else 'light', timezone_id='America/Los_Angeles', has_touch=True, service_workers='allow' if sw else 'block', permissions=['clipboard-read', 'clipboard-write'], accept_downloads=True); p = await cx.new_page(); p.errs = []
     p.on('pageerror', lambda e: p.errs.append(str(e))); p.on('console', lambda m: p.errs.append(m.text) if m.type == 'error' and 'net::' not in m.text and 'Failed to load resource' not in m.text else None)

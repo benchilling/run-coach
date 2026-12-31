@@ -64,7 +64,7 @@
     const out = [], line = (b, min = b.min) => `- ${cue(b)} ${T(min)} ${aim(b.z, z, lthr)}`, B = w.blocks;
     for (let i = 0; i < B.length; i++) {
       const b = B[i], on = /^(Rep|Stride)/.test(b.label);
-      if (/walk 1 min/i.test(b.label)) { out.push('', Math.max(1, Math.round(b.min / 10)) + 'x', `- Run 9m ${aim(b.z, z, lthr)}`, `- Walk 1m ${FEEL.walk}`, ''); continue; }
+      const rw = /^Run (\d+) min, walk (\d+) min/.exec(b.label); if (rw) { out.push('', Math.max(1, Math.round(b.min / (+rw[1] + +rw[2]))) + 'x', `- Run ${rw[1]}m ${aim(b.z, z, lthr)}`, `- Walk ${rw[2]}m ${FEEL.walk}`, ''); continue; }
       if (on && B[i + 2]?.z === b.z) { let n = 0, off = B[i + 1]; while (B[i]?.z === b.z) { n++; i += B[i + 1] && B[i + 1].z === off.z && B[i + 1].label === off.label ? 2 : 1; } i--; out.push('', n + 'x', line(b), line(off), ''); continue; }
       out.push(line(b));
     }

@@ -102,4 +102,10 @@ for (const m of [59, 62, 70, 80]) { const g = plan9(m); ok(g.status === 'far' &&
 { const a = on9(51.17, '2027-09-12').predict, b = on9(51.17, RACE).predict; ok(Math.abs(a.hi - b.hi) < 0.1, 'the taper does not make the forecast slower'); }
 // The same runner with and without a goal. The goal adds a little volume and earlier long runs, within the same limits.
 { const N = season('same runner, no goal', tenK(57)), t = x => x.rows.filter(r => r.w > 0).reduce((s, r) => s + r.km, 0), at = (x, w) => x.rows.find(r => r.w === w).L, up = t(B) / t(N) - 1; console.log('same runner, goal against none: distance +' + (up * 100).toFixed(1) + '%, long run 22 weeks out', at(B, 22).toFixed(1), 'against', at(N, 22).toFixed(1)); ok(up > 0.01 && up < 0.1 && at(B, 22) > at(N, 22) + 1, 'goal volume'); }
+// 8. Someone who has never run, or did not say
+for (const [name, o] of [['never run', { longestKm: 0 }], ['did not say', { longestKm: null }], ['2 miles', { longestKm: 3.2 }]]) for (const runs of [3, 4, 5]) for (const goalMin of [null, G9]) {
+  const base = { effortKm: null, effortMin: null, hrmax: null, runs, goalMin, ...o }, P = C.plan(fresh(base)), first = P.weeks.slice(0, 3).flatMap(w => w.days).filter(d => d.type !== 'rest'); ok(first.every(d => !C.isKey(d) && d.type !== 'strides'), name + ': nothing hard in the first three weeks'); ok(first[0].min <= 30 && first[0].km <= 3.6 && /^Run \d min, walk \d min/.test(first[0].blocks[0].label), `${name}: starts with run-walk, ${first[0].title} ${first[0].km.toFixed(1)} km`);
+  const Q = season(`${name}, ${runs} runs, ${goalMin ? 'goal' : 'no goal'}`, base), hard = Q.st.runs.find(C.isKey); ok(!hard || C.diff(hard.date, START) >= 21 && Math.max(...Q.st.runs.filter(r => r.date < hard.date).map(r => r.km)) >= 4.9, name + ': hard work waits for three weeks and a 5 km run'); ok(Math.max(...Q.rows.filter(r => r.w > 0).map(r => r.L)) >= 14, name + ': still reaches long runs by the race');
+}
+{ const a = C.plan(fresh({})), first = a.weeks[0].days.concat(a.weeks[1].days).find(C.isKey); ok(first && !a.ctx.rw, 'a runner who already covers 10 km is not held back'); }
 console.log(checks + ' checks passed');

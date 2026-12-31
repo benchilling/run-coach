@@ -20,6 +20,7 @@ For every training change, name the study or reason in the commit message and ad
 - Hard days at least 48 hours apart, none the day before a long run.
 - Pain at 4 of 10 or a fever: no running until a later check-in clears it. No hard running for seven days after pain.
 - Two recovery markers off: easy and 25% shorter.
+- Someone new to running starts with run-walk, and gets nothing hard before three weeks, eight runs and a 5 km run.
 - Goal pace is used in training only when fitness is within 3% of it.
 - Finish times are ranges, never promises. A goal that is out of reach is called that.
 
