@@ -1,5 +1,5 @@
 rules_version = '2';
-// The cousins' board. Paste this in the Firebase console: Firestore Database, Rules, Publish.
+// The cousins' board and each runner's own backup. Paste this in the Firebase console: Firestore Database, Rules, Publish.
 // A crew is a 12 character code that only its members know. Nobody can list the crews.
 // Each phone can write only its own line, and only a name, a small photo, two counts and a percentage.
 service cloud.firestore {
@@ -17,6 +17,17 @@ service cloud.firestore {
       allow read: if crew();
       allow create, update: if crew() && request.auth.uid == uid && fine(request.resource.data);
       allow delete: if crew() && request.auth.uid == uid;
+    }
+    // The online backup. Only the runner who signed in with an email can read or write it: one copy a weekday, one a month, in parts.
+    match /vaults/{uid}/copies/{id} {
+      function own() { return request.auth != null && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider == 'password'; }
+      function copy(d) {
+        return id.matches('^(d[0-6]|m(0[1-9]|1[0-2]))-[0-7]$') && d.keys().hasOnly(['t', 'runs', 'n', 'dev', 'z']) && d.keys().hasAll(['t', 'runs', 'n', 'dev', 'z'])
+          && d.t is int && d.runs is int && d.runs >= 0 && d.n is int && d.n >= 1 && d.n <= 8
+          && d.dev is string && d.dev.size() <= 40 && d.z is string && d.z.size() <= 700000;
+      }
+      allow read, delete: if own();
+      allow create, update: if own() && copy(request.resource.data);
     }
   }
 }

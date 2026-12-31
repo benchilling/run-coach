@@ -1,8 +1,8 @@
 # Run coach
 
-A free half marathon coach for the phone. It plans each day from finished runs, recovery, a goal pace and the days someone can run. Long runs land on Saturday, for run club, unless a runner picks another day. There is no account to make and no subscription. Nothing goes online unless a runner joins the leaderboard.
+A free half marathon coach for the phone. It plans each day from finished runs, recovery, a goal pace and the days someone can run. Long runs land on Saturday, for run club, unless a runner picks another day. There is no account to make and no subscription. Nothing goes online unless a runner joins the leaderboard or turns on the online backup.
 
-- **Training data stays on each person's phone.** Nothing in this repository contains anyone's runs.
+- **Training data stays on each person's phone**, unless they turn on the online backup: an email and a password, in the owner's Firebase project, so it comes back on any phone. The owner of that project could open it. Nothing in this repository contains anyone's runs.
 - **Watch data** (COROS, Garmin and others, or Apple Watch through the free Intervals.icu Companion app) comes through [intervals.icu](https://intervals.icu), using a key each person makes for themselves. The key is stored only on their phone.
 - **Strava** has no free direct link. Runs go there from the watch's own app or as a GPX file, and come back as a GPX file.
 - **Guided runs** play one sound file per session, made on the phone from the lines in `voice/`. The voice is made by a computer with [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (OpenRAIL-M), recorded once with `tools/voice/`.
@@ -39,7 +39,9 @@ node tests/record-test.js    # recording a run: locked screens, lost signal, cra
 node tests/recap-test.js     # the week and month against past you: only true claims
 node tests/weather-test.js    # the best hour, the tips, and what the weather service may send
 node tests/crew-test.js      # stages, the leaderboard, and what may be shared
+node tests/vault-test.js     # two copies of the training become one without losing a run
 node tests/guide-test.js     # guided runs: every call at its second, no two lines at once
+python3 tests/keep-test.py   # progress is never lost: updates over real saved data, a new phone, two phones
 python3 tests/ui-test.py     # every screen, needs Playwright and Chrome
 ```
 

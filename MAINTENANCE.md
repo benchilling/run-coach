@@ -11,7 +11,7 @@ A push to `main` runs every test. If all pass, GitHub Pages publishes, and each 
 | Bugs, broken sync, wrong or unclear wording, layout, accessibility | Anything that loosens a rule under "Never loosen" |
 | Changes that keep up with intervals.icu, COROS, Safari or GitHub | Harder, longer or more frequent training than today's rules give |
 | Training changes with solid evidence that are neutral or more careful | Anything that changes, moves or deletes saved training |
-| | Contacting any site other than intervals.icu, api.open-meteo.com for the weather, after a tap tile.openstreetmap.org and, for someone who joined a crew, the three Firebase addresses in `crew.js`. Sharing anything more than the leaderboard does, collecting data, or adding accounts |
+| | Contacting any site other than intervals.icu, api.open-meteo.com for the weather, after a tap tile.openstreetmap.org and, for someone who joined a crew or turned on the online backup, the three Firebase addresses in `crew.js` and `vault.js`. Sharing anything more than those two do, or collecting data |
 | | Anything that costs money, a paid Strava link included |
 
 For every training change, name the study or reason in the commit message and add a line to `NEWS` in `app.js`, so runners see what changed.
@@ -34,7 +34,9 @@ For every training change, name the study or reason in the commit message and ad
 - Finish times are ranges, never promises. A goal that is out of reach is called that.
 
 ## Never break
-- Saved data lives in `localStorage` under `run-coach-v1`, the key under `run-coach-key`. There is no server copy. Old saved data must open in every new version.
+- Saved data lives in `localStorage` under `run-coach-v1`, the key under `run-coach-key`. Old saved data must open in every new version: `tests/saved/` holds what published versions stored, and `tests/keep-test.py` opens all of it and runs a real update. Add a file there whenever a version stores something new, and never edit an old one.
+- `run-coach-v1-prev` is the training exactly as it was before the last update, set aside by the first start of a new version, and `run-coach-version` the version that last ran. Restore in Setup can put it back.
+- The online backup (owner's yes, 2026-12-31): only for a runner who signs in with an email and a password. `run-coach-safe` holds the sign-in, never the password. It sends the training, name, photo and crew identity to `vaults/{uid}/copies` in the owner's Firebase project, and never the intervals.icu key. One copy a weekday and one a month. When another phone was there first, both are joined, and nothing that is only on one of them is dropped. A copy that cannot be read is never overwritten by this phone in that sync. Always say plainly that the owner of the project could open it.
 - Run types are saved by id: `easy, strides, recovery, long, longhm, sub, threshold, tempo, hm, hills, short, vo2, sharp, test, tuneup, race`. Never rename them.
 - Also saved in settings: `startOn`, `days`, `off`, `longDay`, `club`, `dev`, `hrvKind`, `tiles`, `wb`, `idle`, `connLater`, `wx`, `far`. In a run: `map` and `t0` (route), `est` (distance was estimated). All of them survive a backup.
 - `run-coach-rec` and `run-coach-rec-0`, `-1` and so on hold a recording that is not finished. They go only after the run is safely in the history or the runner deletes it.
@@ -43,7 +45,7 @@ For every training change, name the study or reason in the commit message and ad
 - Recaps compare only what the runs show. A small week is never called a failure, and nothing asks for more distance than the plan.
 - The covey: one quail for each week with a run in it, worked out from the saved runs each time and never stored. Rest days warm the egg as much as runs do. A missed run or a week off never costs a quail, and there are no streaks.
 - Stages: one for each day with a run, at most as many in a week as the plan held when that week began (the third number in `hist.weeks`). Running more never earns a stage, and a missed run never costs one. The board ranks by share: runs done out of runs planned over four weeks, at least six planned. Extra runs never raise it, and a run missed on a day with pain, illness, low recovery or time off never lowers it. Never rank by pace, distance, raw runs or streaks.
-- The leaderboard (owner's yes, 2026-12-31): only name, photo, stages done, stages in the plan and the share are sent, only after someone joins. Never runs, pace, heart rate, pain, dates or place. `run-coach-me` holds the name and photo, `run-coach-crew` the code and this phone's identity. Neither goes into a backup, a report or this repository. Leaving, or deleting all data, deletes the line online. What others wrote is untrusted. If `tools/crew/firestore.rules` changes, the owner must paste it into the Firebase console again.
+- The leaderboard (owner's yes, 2026-12-31): only name, photo, stages done, stages in the plan and the share are sent, only after someone joins. Never runs, pace, heart rate, pain, dates or place. `run-coach-me` holds the name and photo, `run-coach-crew` the code and this phone's identity. Neither goes into a backup file, a report or this repository. The online backup carries both. Leaving, or deleting all data, deletes the line online. What others wrote is untrusted. If `tools/crew/firestore.rules` changes, the owner must paste it into the Firebase console again.
 - Heart rate variability from Apple is a different measure (SDNN) from other watches (RMSSD). Never put both in one normal range.
 - Weather: `run-coach-wx` holds the last forecast and the runner's area, rounded to one decimal of a degree. The exact spot is never kept or sent, the area never goes into a backup, and location is asked for only after a tap. The weather never changes the plan. Keep the visible Open-Meteo credit (CC BY 4.0). Their free service is for apps without ads or subscriptions.
 - Street images need the visible OpenStreetMap credit and a referrer. If their usage policy forbids this, hide `Show streets`.
@@ -66,7 +68,7 @@ For every training change, name the study or reason in the commit message and ad
 | https://operations.osmfoundation.org/policies/tiles/ | Rules for street images change |
 | https://open-meteo.com/en/terms | The free weather service changes its rules, limits or credit |
 | https://developers.google.com/health/release-notes | A free way for a web app to read Fitbit data appears |
-| https://firebase.google.com/pricing | The free plan stops covering Firestore or anonymous sign-in |
+| https://firebase.google.com/pricing | The free plan stops covering Firestore, anonymous sign-in, or sign-in with an email and its reset mails |
 | https://webkit.org/blog/ | Safari changes Home Screen apps, storage or screen sizes |
 | https://www.runrocknroll.com/events/san-jose | The race date changes. It is offered to new runners in `RACE` in `app.js` |
 
