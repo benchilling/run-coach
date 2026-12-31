@@ -40,6 +40,7 @@ For every training change, name the study or reason in the commit message and ad
 - Recording: time and distance stop together whenever the screen is off or another app is open. Every gap is told. Never fill one without a yes.
 - Guided runs: the words are in `guide.js`, the sound in `voice/`. A changed or new line needs a new recording (`tools/voice/README.md`), or `guide-test.js` fails. Never tell a runner to push through pain, and keep the line that says to stop for it in every hard session.
 - Recaps compare only what the runs show. A small week is never called a failure, and nothing asks for more distance than the plan.
+- The covey: one quail for each week with a run in it, worked out from the saved runs each time and never stored. Rest days warm the egg as much as runs do. A missed run or a week off never costs a quail, and there are no streaks.
 - Heart rate variability from Apple is a different measure (SDNN) from other watches (RMSSD). Never put both in one normal range.
 - Street images need the visible OpenStreetMap credit and a referrer. If their usage policy forbids this, hide `Show streets`.
 - The intervals.icu key never goes into a backup, report, address, log or this repository.

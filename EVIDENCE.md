@@ -148,7 +148,7 @@ Compiled 2026-12-30. It is evidence for changing the plan, not orders. `MAINTENA
 
 If the break was for injury or illness, symptoms and clinician advice replace this table.
 
-### Q5b. Changing the plan from the runner's own results (added 2026-12-31, version 3.5)
+### Q5b. Changing the plan from the runner's own results (added 2026-12-31, version 3.7)
 
 | Claim | Number | Source | Population | Strength |
 |---|---|---|---|---|
