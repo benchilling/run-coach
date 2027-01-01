@@ -19,7 +19,7 @@ Compiled 2026-12-30. It is evidence for changing the plan, not orders. `MAINTENA
 | 84% easy / 14% threshold / 3% speed | **Shape supported, speed share low.** Easy-heavy with some threshold ("pyramidal") suits recreational runners. But tested or observed mixes had 10 to 20% high intensity, not 3%. | In the second half, move to roughly 80 / 12 to 15 / 5 to 8 by swapping, not adding. Expect a small effect: the exact mix changed time trials very little. |
 | +10% over the longest run of the last 30 days | **Best supported rule in the plan, but it has three gaps.** (a) Beginners were not analysed. (b) 10% of a 2 km run is meaningless. (c) After 2 to 3 weeks off, the window still "remembers" the old long run. | Keep it. Add an absolute floor for short runs and a layoff discount (section 3). |
 | 48 hours between hard days | **No trial found.** Sensible, harmless. | Keep, label as judgment. |
-| Lighter week every fourth week | **No runner trial found that tests it.** One small runner study favoured adjusting load by recovery over a fixed program. | Keep as the default, but let recovery and pain signals move it earlier. |
+| Lighter week every fourth week | **No runner trial found that tests it.** One small runner study favoured adjusting load by recovery over a fixed program. | Keep as the default, but let warnings from the runs themselves move it earlier. |
 | Long run to 13 miles four weeks out | **Length supported. Four weeks out is earlier than any taper evidence needs.** | Peak about 3 weeks out, or keep a 16 to 18 km run at 3 weeks out. |
 | Two week taper | **Supported**, if volume drops 41 to 60% while intensity and frequency stay. | Check the plan actually does this. |
 | No strength work listed | **Omission.** Best trial in novices found about one third fewer injuries with hip and core work. | Add 2 short sessions a week from week 1. |
@@ -166,12 +166,17 @@ If the break was for injury or illness, symptoms and clinician advice replace th
 
 | Rule | Basis |
 |---|---|
-| Two warnings (HRV, how you feel, heart rate at pace, a hard session that fell short): this week 25% lighter, no more hard work, one such week at a time | Size and first three markers from Nuuttila 2022. The fourth marker, and judging by week instead of twice a week, are judgment |
+| Two warnings (easy runs that felt hard, heart rate at pace, a hard session that fell short): this week 25% lighter, no more hard work, one such week at a time | Size and heart rate at pace from Nuuttila 2022. The other two, and judging by week instead of twice a week, are judgment |
+| HRV, sleep and daily feel are left out since 4.9 | The owner's decision. The trial used HRV and feel, so its result cannot be claimed for this plan. HRV alone added little in two meta-analyses |
 | One warning, or under 60% of runs done in two weeks: the week holds | Nuuttila 2022 for the marker; the 60% is judgment |
 | Heart rate at pace alone changes nothing in the week | Buchheit 2014 |
-| No warnings, and no pain for 28 days: 5% over the best recent week, at most 10% over the planned peak | 5% from Nuuttila 2022; the ceiling and 28 days are judgment |
+| No warnings, and no injury for 28 days: 5% over the best recent week, at most 10% over the planned peak | 5% from Nuuttila 2022; the ceiling and 28 days are judgment |
 | Easy speed per heartbeat at least 3% better than around the last result: half of that is added to training pace, at most 2% early and 4% later | Direction and the 3% floor supported; the half and the caps are judgment |
 | Two or more of the last four paced sessions fell short: pace 2% slower, then 4%, then 6% | Judgment. It only makes training easier |
+| After 15, 28 or 56 days away: pace 3, 5 or 7% slower, fading over the weeks missed, at least four | Direction and size fit [Feely 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC9871827) [FT]: 43,933 recreational marathoners, seven or more days off in the last 3 to 12 weeks went with a finish 5 to 8% slower. Observational, runners who never started are missing. The exact steps are judgment |
+| Behind, on schedule or ahead: a quarter short on four weeks' distance, a fifth short on the longest run, 2% on pace | Judgment. 2% is about what a field test can tell apart |
+
+**What has and has not been tested.** `tests/runners-test.js` lets made-up runners live whole seasons. In 48 of them (5K from 19 to 41 minutes, 3 to 5 runs, 14 to 48 weeks, 0 to 15% gain, up to 45% of runs skipped, some injured, some new) training pace stayed within 0.8% of true fitness on average and 3.2% at worst, and ahead or behind on pace was never the wrong way round in 662 readings. That shows the sums and limits hold together. It does not show that real runners get faster, or are hurt less, on this plan than on another. No runner has finished a season on it, and nobody has compared it with anything.
 
 ### Q6. Strength and jumps
 

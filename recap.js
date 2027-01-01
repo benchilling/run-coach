@@ -33,13 +33,14 @@
   // Worked out from the saved runs every time and never stored. One thing for each week, the rarest first. Most weeks leave none, so that one stands out.
   // Returns {week start: {n, fit, km}}: n counts the weeks with a run, fit is what the quail carries or wears.
   const MARKS = [5, 8, 10, 13, 16, 19, 21];
-  function keeps(runs, wend, today) {
+  // off: time off, where an injury or illness gives the same travel bag to the week the runner comes back in.
+  function keeps(runs, wend, today, off) {
     const by = {}, out = {}; for (const r of runs) if (r.date <= today) (by[C.weekStart(r.date, wend)] ||= []).push(r);
-    let far = 0, last = null, n = 0;
+    let far = 0, last = null, n = 0; const ends = [].concat(off || []).filter(o => o && o.to && ['hurt', 'ill'].includes(o.why)).map(o => o.to), sick = k => ends.some(e => by[k].some(r => r.date > e) && !runs.some(r => r.date > e && r.date < k));
     for (const k of Object.keys(by).sort()) {
       const g = by[k], real = g.filter(r => !r.est), long = Math.max(0, ...real.map(r => r.km)), hurt = x => x.some(r => r.pain >= 4), gap = last && C.diff(k, last) > 7, mark = n && MARKS.some(m => far < m && long >= m), out1 = g.filter(r => !r.tread), o = { n: ++n, fit: '', km: long };
       if (g.some(r => r.type === 'race')) o.fit = 'medal';
-      else if (gap || last && hurt(by[last]) && !hurt(g)) o.fit = 'pack', o.why = gap ? 'away' : 'hurt';
+      else if (gap || last && hurt(by[last]) && !hurt(g) || sick(k)) o.fit = 'pack', o.why = gap && !sick(k) ? 'away' : 'hurt';
       else if (g.some(r => r.type === 'test' || r.type === 'tuneup')) o.fit = 'band';
       else if (mark) o.fit = 'scarf';
       else if (out1.some(r => r.wet)) o.fit = 'hat';

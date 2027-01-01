@@ -25,14 +25,8 @@
   // The board ranks by this, so three days a week can beat five: runs done out of runs planned, over this week and the three before.
   // It reaches further back (12 weeks at most) until it has six planned runs, and with fewer than that there is no share yet.
   const LEAST = 6, NEAR = 4, FAR = 12;
-  // Days that excuse a missed run: time off, pain, illness, or a day the plan eased because recovery was down.
-  function eased(state, d) {
-    if ([].concat(state.settings.off || []).some(o => o.from <= d && (!o.to || o.to >= d))) return true;
-    const checks = state.checks.filter(c => c.date <= d && C.diff(d, c.date) <= 28), runs = state.runs.filter(r => r.date <= d), last = a => a.map(x => x.date).sort().pop() || '';
-    const hurt = last([...checks, ...runs.filter(r => C.diff(d, r.date) <= 28)].filter(x => x.pain >= 4)), fever = last(checks.filter(c => c.ill === 'fever'));
-    if (hurt && !checks.some(c => c.date > hurt && c.pain != null && c.pain <= 3) || fever && !checks.some(c => c.date > fever && c.ill && c.ill !== 'fever')) return true;
-    return ['reduce', 'stop'].includes(C.readiness({ ...state, runs, today: d }).level);
-  }
+  // Days that excuse a missed run: time off and injuries, both switched on by the runner. Check-ins from before 4.9 still count for the day they were made.
+  const eased = (state, d) => [].concat(state.settings.off || []).some(o => o.from <= d && (!o.to || o.to >= d)) || state.checks.some(c => c.date === d && (c.pain >= 1 || ['cold', 'fever'].includes(c.ill))) || state.runs.some(r => r.date === d && r.pain >= 4);
   function held(state, P, w) {
     const h = state.settings.hist || {}, own = Math.max(1, state.settings.runs || 4), from = w.start > P.ctx.start ? w.start : P.ctx.start, end = C.addDays(w.start, 6), kept = [0, 1, -1, 2, -2, 3, -3].map(n => h.weeks?.[C.addDays(w.start, n)]?.[2]).find(Boolean); if (kept) return kept;
     const days = new Set([...Object.keys(h.days || {}), ...state.runs.map(r => r.date)].filter(d => d >= from && d <= end)); return Object.keys(h.days || {}).some(d => d >= from && d <= end) ? Math.min(own, days.size) : Math.max(0, Math.min(own, Math.ceil(own * (C.diff(end, from) + 1) / 7)));

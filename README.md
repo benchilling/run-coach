@@ -1,6 +1,6 @@
 # Run coach
 
-A free half marathon coach for the phone. It plans each day from finished runs, recovery, a goal pace and the days someone can run. Long runs land on Saturday, for run club, unless a runner picks another day. There is no account to make and no subscription. Nothing goes online unless a runner joins the leaderboard or turns on the online backup.
+A free half marathon coach for the phone. It plans each day from finished runs, a goal pace and the days someone can run. Long runs land on Saturday, for run club, unless a runner picks another day. There is no account to make and no subscription. Nothing goes online unless a runner joins the leaderboard or turns on the online backup.
 
 - **Training data stays on each person's phone**, unless they turn on the online backup: an email and a password, in the owner's Firebase project, so it comes back on any phone. The owner of that project could open it. Nothing in this repository contains anyone's runs.
 - **Watch data** (COROS, Garmin and others, or Apple Watch through the free Intervals.icu Companion app) comes through [intervals.icu](https://intervals.icu), using a key each person makes for themselves. The key is stored only on their phone.
@@ -34,6 +34,7 @@ node tests/dates-test.js     # start dates, chosen days, time off
 node tests/coach-test.js     # no jumps in difficulty, for every kind of runner
 node tests/adapt-test.js     # paces and weeks follow the runner's own results, both ways
 node tests/finish-test.js    # missed long runs, early warning, skipped tests, strength
+node tests/runners-test.js   # made-up runners of every kind: paces follow the body, and behind or ahead tells the truth
 node tests/sync-test.js      # what is read from and sent to intervals.icu
 node tests/files-test.js     # run files in and out
 node tests/record-test.js    # recording a run: locked screens, lost signal, crashes, a full phone
