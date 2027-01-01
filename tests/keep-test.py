@@ -54,6 +54,22 @@ class Cloud:
             return await J({})
         if P in s.docs: return await J({'name': P, 'fields': s.docs[P]})
         mask = urllib.parse.parse_qs(u.query).get('mask.fieldPaths'); return await J({'documents': [{'name': k, 'fields': {a: b for a, b in f.items() if a in mask}} for k, f in s.docs.items() if k.startswith(P + '/')]} if any(k.startswith(P + '/') for k in s.docs) else {})
+async def to(p, sel):
+    """Setup asks one question at a time: go back or on until this field shows."""
+    for _ in range(9):
+        if await p.locator(sel).first.is_visible(): return
+        a = await p.evaluate("s=>[+document.querySelector(s).closest('[data-step]').dataset.step,+document.querySelector('#start [data-step]:not([hidden])').dataset.step]", sel)
+        if a[0] == a[1]: await p.click('#effort summary'); return
+        await p.click('#start button.go' if a[0] > a[1] else '[data-a=stepback]')
+    raise Exception('no such step ' + sel)
+async def put(p, sel, v): await to(p, sel); await p.fill(sel, v)
+async def pick(p, sel, v): await to(p, sel); await p.select_option(sel, v)
+async def build(p):
+    """Next until the plan is built, or until an answer is refused."""
+    at = lambda: p.evaluate("+(document.querySelector('#start [data-step]:not([hidden])')?.dataset.step??-1)")
+    for _ in range(6):
+        was = await at(); await p.click('#start button.go')
+        if await at() in (was, -1): return
 async def phone(b, cloud=None, data=None, extra=None, sw=False, ua=None, day=DAY, size=(393, 740), hello=False):
     cx = await b.new_context(viewport={'width': size[0], 'height': size[1]}, timezone_id='America/Los_Angeles', service_workers='allow' if sw else 'block', user_agent=ua, permissions=['clipboard-read', 'clipboard-write'])
     if not sw: await cx.route(re.compile('^https://'), cloud or (lambda r: r.abort())); await cx.route(re.compile('intervals.icu|open-meteo'), lambda r: r.abort())
@@ -129,16 +145,16 @@ async def first(b):
         check(not p.errs, f'guide {n} {p.errs}'); await p.context.close()
     # Past the guide: the backup is asked once, and a skip is respected everywhere
     c = Cloud(); p = await phone(b, c, ua=UA('27.1'), hello=True); await p.click('[data-a=stay]'); await p.wait_for_selector('#safef'); t = await p.inner_text('#main'); check('You do not need this' in t and 'could open it' in t and 'Optional' in t, 'the backup is optional, and says who could open it'); await wide(p, 'first backup'); await p.screenshot(path=OUT + '/first-backup.png')
-    await p.click('[data-a=nosafe]'); await p.wait_for_selector('#start'); await again(p); check(await p.query_selector('#start'), 'neither step comes back'); await p.click('#start button.go'); await p.wait_for_selector('#main .hero h1'); await p.wait_for_timeout(300); check('Keep your progress safe' not in await p.inner_text('#main') and 'only in Safari' not in await p.inner_text('#main') and not c.users, 'a skip is not asked again right away')
+    await p.click('[data-a=nosafe]'); await p.wait_for_selector('#start'); await again(p); check(await p.query_selector('#start'), 'neither step comes back'); await build(p); await p.wait_for_selector('#main .hero h1'); await p.wait_for_timeout(300); check('Keep your progress safe' not in await p.inner_text('#main') and 'only in Safari' not in await p.inner_text('#main') and not c.users, 'a skip is not asked again right away')
     # From the Home Screen: no guide. An account made before setup saves the plan once there is one, and brings it back on the next phone
     async def app_(): 
         cx = await b.new_context(viewport={'width': 393, 'height': 760}, timezone_id='America/Los_Angeles', service_workers='block', user_agent=UA('27.1')); await cx.route(re.compile('^https://'), c); await cx.route(re.compile('intervals.icu|open-meteo'), lambda r: r.abort()); await cx.add_init_script(APP); return await opened(cx)
     q = await app_(); check(await q.query_selector('#safef') and not await q.query_selector('.home'), 'the app starts with the backup'); await sign(q, 'new@example.com', 'short', True); await q.wait_for_timeout(100); check('8 characters' in await q.inner_text('#toast') and not c.users, 'a short password at the start')
     c.mode = 'down'; await sign(q, 'new@example.com', 'long enough', True); await q.wait_for_timeout(300); check(await q.query_selector('#safef') and await q.input_value('#sf-email') == 'new@example.com' and not await q.is_disabled('[data-a=nosafe]'), 'offline: still there, can try again or skip'); c.mode = 'ok'
-    await sign(q, 'new@example.com', 'long enough', True); await q.wait_for_selector('#start'); await q.wait_for_timeout(200); check('Backup is on' in await q.inner_text('#toast') and not c.docs and 'new@example.com' in await q.inner_text('#start'), 'an account before there is a plan'); await q.click('#start button.go'); await q.wait_for_selector('#main .hero h1'); await q.wait_for_timeout(10500); check(len(c.docs) == 2, f'the plan is saved by itself {len(c.docs)}')
+    await sign(q, 'new@example.com', 'long enough', True); await q.wait_for_selector('#start'); await q.wait_for_timeout(200); check('Backup is on' in await q.inner_text('#toast') and not c.docs and 'new@example.com' in await q.inner_text('#start'), 'an account before there is a plan'); await build(q); await q.wait_for_selector('#main .hero h1'); await q.wait_for_timeout(10500); check(len(c.docs) == 2, f'the plan is saved by itself {len(c.docs)}')
     n = await app_(); await n.click('[data-a=have]'); await sign(n, 'new@example.com', 'wrong pass'); await n.wait_for_timeout(300); check('do not match' in await n.inner_text('#toast') and await n.query_selector('#safef'), 'a wrong password stays here'); await sign(n, 'new@example.com', 'long enough'); await n.wait_for_selector('#main .hero.day'); await n.wait_for_timeout(300); check((await saved(n))['settings'].get('done') and not await n.query_selector('#start'), 'the plan comes back before setup'); check(not q.errs and not n.errs and not p.errs, f'first visit {p.errs} {q.errs} {n.errs}')
     # Progress that is only in Safari: back it up first, then move
-    raw = open(HERE + '/tests/saved/4.0.json').read(); s = await phone(b, c, raw, ua=UA('27.1'), hello=True); check(not await s.query_selector('.home'), 'the guide never covers a plan'); seen = json.loads(raw); seen['settings']['seen'] = '4.2'; await s.evaluate("d=>localStorage.setItem('run-coach-v1',d)", json.dumps(seen)); await again(s)
+    raw = open(HERE + '/tests/saved/4.0.json').read(); s = await phone(b, c, raw, ua=UA('27.1'), hello=True); check(not await s.query_selector('.home'), 'the guide never covers a plan'); seen = json.loads(raw); seen['settings']['seen'] = '4.3'; await s.evaluate("d=>localStorage.setItem('run-coach-v1',d)", json.dumps(seen)); await again(s)
     check('only in Safari' in await s.inner_text('#main'), 'Safari-only progress is told'); await s.click('#main [data-a=safe]'); await sign(s, 'old@example.com', 'long enough', True); await s.wait_for_selector('[data-a=saferun]'); await s.wait_for_timeout(300); await s.click('#detail .x'); check('Now move' in await s.inner_text('#main'), 'then move'); await s.click('nav [data-t=plan]'); await s.click('nav [data-t=today]'); await s.click('[data-a=tohome]'); t = await s.inner_text('#main'); check('I already have a backup' in t and 'old@example.com' in t, 'the guide says how to bring it along'); await wide(s, 'move'); await s.screenshot(path=OUT + '/first-move.png'); await s.click('[data-a=stay]'); check(await s.query_selector('nav:visible') and not await s.query_selector('.home'), 'back to the plan'); kept(json.loads(raw), await saved(s), 'moving', strict=False); check(not s.errs, f'move {s.errs}')
 async def main():
     async with async_playwright() as pw:

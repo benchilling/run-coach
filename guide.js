@@ -37,7 +37,7 @@
   const paceSay = (sec, u) => { const m = Math.floor(sec / 60), s = sec % 60; return `Aim for about ${num(m)} ${s === 0 ? 'minutes' : s < 10 ? 'oh ' + num(s) : num(s)} ${u === 'mi' ? 'a mile' : 'a kilometer'}.`; }, PACES = { mi: [270, 1020], km: [165, 640] };
 
   /* ---------- the session as steps ---------- */
-  const KIND = l => /^(Rep|Stride)/.test(l) ? 'rep' : /^Warm-up/.test(l) ? 'warm' : /^Cool-down/.test(l) ? 'cool' : /^(Walk|Slow jog)/.test(l) ? 'rec' : /test$|^Tempo|tune-up$|^Half marathon effort/.test(l) ? 'block' : 'easy';
+  const KIND = l => /^(Rep|Stride)/.test(l) ? 'rep' : /^Warm-up/.test(l) ? 'warm' : /^Cool-down/.test(l) ? 'cool' : /^(Walk|Slow jog)/.test(l) ? 'rec' : /test$|^Tempo|^Strong block|tune-up$|practice race$|^Half marathon effort/.test(l) ? 'block' : 'easy';
   function steps(w) {
     const out = []; let t = 0; const add = (kind, name, sec, z) => { out.push({ kind, name, sec, z, t }); t += sec; };
     for (const b of w.blocks || []) {

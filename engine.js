@@ -1,7 +1,7 @@
 // Coaching engine: pure functions, no page access. Spec: research/training.md
 // Units inside: speed m/s, distance km, time minutes, heart rate bpm, dates local YYYY-MM-DD.
 (function (root) {
-  const VERSION = '4.2', DAY = 864e5, KM_MI = 1.609344, HALF = 21.0975;
+  const VERSION = '4.3', DAY = 864e5, KM_MI = 1.609344, HALF = 21.0975;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const sum = a => a.reduce((s, x) => s + x, 0), mean = a => sum(a) / a.length;
   const median = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
@@ -32,7 +32,7 @@
     recovery: { name: 'Recovery', cat: 'easy', v: [0.62, 0.71], hr: [0.69, 0.80], rpe: 2, feel: 'Barely working' },
     easy: { name: 'Easy', cat: 'easy', v: [0.71, 0.81], hr: [0.78, 0.89], rpe: 3, feel: 'Full sentences, 3 of 10' },
     hm: { name: 'Half marathon effort', cat: 'thr', v: [0.91, 0.95], hr: [0.92, 0.97], rpe: 6, feel: 'Short sentences, 6 of 10' },
-    sub: { name: 'Sub-threshold', cat: 'thr', v: [0.93, 0.97], hr: [0.90, 0.96], rpe: 6, feel: 'Controlled, 5 to 6 of 10' },
+    sub: { name: 'Steady reps', term: 'sub-threshold', cat: 'thr', v: [0.93, 0.97], hr: [0.90, 0.96], rpe: 6, feel: 'Controlled, 5 to 6 of 10' },
     tempo: { name: 'Tempo', cat: 'thr', v: [0.94, 0.97], hr: [0.94, 0.99], rpe: 7, feel: 'A few words, 6 to 7 of 10' },
     threshold: { name: 'Threshold', cat: 'thr', v: [0.97, 1.00], hr: [0.95, 1.00], rpe: 7, feel: 'A few words at a time, 7 of 10' },
     race10: { name: '10K effort', cat: 'spd', v: [0.98, 1.01], hr: [0.97, 1.03], rpe: 9, feel: 'Hard and even, 9 of 10' },
@@ -47,21 +47,21 @@
 
   // Session families. levels: [reps, minutes, recovery minutes]. kind: easy, long, key, race.
   const S = {
-    recovery: { name: 'Recovery run', kind: 'easy', main: 'recovery', cat: 'easy', goal: 'Blood flow with no training stress.' },
-    easy: { name: 'Easy run', kind: 'easy', main: 'easy', cat: 'easy', goal: 'Aerobic volume you can repeat tomorrow.' },
-    strides: { name: 'Easy run with strides', kind: 'easy', main: 'easy', cat: 'easy', levels: [4, 5, 6, 8], goal: 'Aerobic volume, plus short relaxed pickups for leg speed.' },
+    recovery: { name: 'Very easy run', term: 'a recovery run', kind: 'easy', main: 'recovery', cat: 'easy', goal: 'Loosens your legs without tiring them.' },
+    easy: { name: 'Easy run', kind: 'easy', main: 'easy', cat: 'easy', goal: 'Builds your stamina, and leaves you fresh enough to run again tomorrow.' },
+    strides: { name: 'Easy run with quick bursts', term: 'strides', kind: 'easy', main: 'easy', cat: 'easy', levels: [4, 5, 6, 8], goal: 'An easy run, plus a few short, relaxed bursts that teach your legs to move quickly.' },
     long: { name: 'Long run', kind: 'long', main: 'easy', cat: 'easy', goal: 'Time on your feet. This is what makes 13.1 miles possible.' },
-    longhm: { name: 'Long run, half marathon finish', kind: 'long', key: 1, main: 'hm', cat: 'thr', levels: [10, 15, 20, 25, 30, 35], goal: 'Teaches you to hold race effort on tired legs.' },
-    sub: { name: 'Sub-threshold', kind: 'key', main: 'sub', cat: 'thr', levels: [[4, 4, 1], [5, 4, 1], [4, 6, 1], [5, 6, 1], [3, 10, 1.5], [4, 10, 1.5]], goal: 'The single-session version of Norwegian threshold training. Short rests, never strained.' },
-    threshold: { name: 'Threshold', kind: 'key', main: 'threshold', cat: 'thr', levels: [[3, 6, 2], [4, 6, 2], [3, 8, 2], [4, 8, 2], [3, 10, 2], [3, 12, 2]], goal: 'Raises the pace you can hold for about an hour.' },
-    tempo: { name: 'Tempo', kind: 'key', main: 'tempo', cat: 'thr', levels: [[1, 12, 0], [1, 15, 0], [1, 20, 0], [1, 25, 0], [1, 30, 0]], goal: 'One steady block. Practice holding back early.' },
-    hm: { name: 'Half marathon reps', kind: 'key', main: 'hm', cat: 'thr', levels: [[3, 8, 1.5], [3, 10, 1.5], [3, 12, 2], [3, 15, 2], [3, 20, 2]], goal: 'Makes race pace feel familiar.' },
+    longhm: { name: 'Long run, race pace finish', kind: 'long', key: 1, main: 'hm', cat: 'thr', levels: [10, 15, 20, 25, 30, 35], goal: 'Teaches you to hold race effort on tired legs.' },
+    sub: { name: 'Steady reps', term: 'sub-threshold', kind: 'key', main: 'sub', cat: 'thr', levels: [[4, 4, 1], [5, 4, 1], [4, 6, 1], [5, 6, 1], [3, 10, 1.5], [4, 10, 1.5]], goal: 'Strong but never straining, with short rests. Finish feeling you could do one more.' },
+    threshold: { name: 'Comfortably hard', term: 'threshold', kind: 'key', main: 'threshold', cat: 'thr', levels: [[3, 6, 2], [4, 6, 2], [3, 8, 2], [4, 8, 2], [3, 10, 2], [3, 12, 2]], goal: 'Raises the pace you can hold for about an hour.' },
+    tempo: { name: 'Strong block', term: 'a tempo run', kind: 'key', main: 'tempo', cat: 'thr', levels: [[1, 12, 0], [1, 15, 0], [1, 20, 0], [1, 25, 0], [1, 30, 0]], goal: 'One steady block. Practice holding back early.' },
+    hm: { name: 'Race pace reps', term: 'half marathon reps', kind: 'key', main: 'hm', cat: 'thr', levels: [[3, 8, 1.5], [3, 10, 1.5], [3, 12, 2], [3, 15, 2], [3, 20, 2]], goal: 'Makes race pace feel familiar.' },
     hills: { name: 'Hills', kind: 'key', main: 'hills', cat: 'spd', levels: [[6, 1 / 6, 1.5], [8, 1 / 6, 1.5], [6, 0.75, 2], [8, 0.75, 2], [8, 1, 2]], goal: 'Strength and speed with less pounding than fast flat running.' },
-    short: { name: 'Speed', kind: 'key', main: 'short', cat: 'spd', levels: [[6, 1, 1.5], [8, 1, 1.5], [10, 1, 1.5], [6, 2, 2], [7, 2, 2]], goal: 'Raises your ceiling. The last rep should match the first.' },
-    vo2: { name: 'Long speed reps', kind: 'key', main: 'vo2', cat: 'spd', levels: [[3, 3, 2.5], [4, 3, 2.5], [5, 3, 2.5], [6, 3, 2.5], [5, 4, 3]], goal: 'More time near your aerobic ceiling. Hard but repeatable.' },
-    test: { name: 'Threshold test', kind: 'key', main: 'test', cat: 'spd', levels: [20, 30], goal: 'Your best even effort. The result resets every pace in the plan.' },
-    tuneup: { name: '10K tune-up', kind: 'key', main: 'race10', cat: 'spd', goal: 'A race or solo 10K. It sets your half marathon pace.' },
-    sharp: { name: 'Race week sharpener', kind: 'key', main: 'threshold', cat: 'thr', goal: 'Keeps your legs awake without tiring them.' },
+    short: { name: 'Fast reps', term: 'speed work', kind: 'key', main: 'short', cat: 'spd', levels: [[6, 1, 1.5], [8, 1, 1.5], [10, 1, 1.5], [6, 2, 2], [7, 2, 2]], goal: 'Makes your usual pace feel slower. The last one should match the first.' },
+    vo2: { name: 'Long fast reps', term: 'VO2 max intervals', kind: 'key', main: 'vo2', cat: 'spd', levels: [[3, 3, 2.5], [4, 3, 2.5], [5, 3, 2.5], [6, 3, 2.5], [5, 4, 3]], goal: 'Builds your top end. Hard, but every one should look like the first.' },
+    test: { name: 'Pace test', term: 'a threshold test', kind: 'key', main: 'test', cat: 'spd', levels: [20, 30], goal: 'Your best even effort. The result resets every pace in the plan.' },
+    tuneup: { name: '10K practice race', term: 'a tune-up race', kind: 'key', main: 'race10', cat: 'spd', goal: 'A race or solo 10K. It sets your half marathon pace.' },
+    sharp: { name: 'Race week wake-up', term: 'a sharpener', kind: 'key', main: 'threshold', cat: 'thr', goal: 'Keeps your legs awake without tiring them.' },
     race: { name: 'Half marathon', kind: 'race', main: 'hm', cat: 'thr', goal: 'Start at the slow end. You can use what is left after mile 10.' },
     rest: { name: 'Rest day', kind: 'rest', main: 'rest', cat: 'rest', goal: 'Training sinks in between sessions. A walk or strength work is fine.' }
   };
@@ -71,11 +71,11 @@
   const catOf = r => S[r.type]?.cat || 'easy';
 
   const PHASE = {
-    Base: { min: 32, purpose: 'Get used to running often. One harder session a week.', menu: ['sub', 'sub', 'hills'] },
-    Threshold: { min: 20, purpose: 'Lift the pace you can hold for an hour.', menu: ['threshold', 'sub', 'hills', 'threshold', 'sub', 'short'] },
-    Build: { min: 10, purpose: 'More distance, plus work near your ceiling.', menu: ['threshold', 'sub', 'vo2', 'tempo', 'threshold', 'vo2'] },
-    Specific: { min: 2, purpose: 'Race pace on tired legs.', menu: ['hm', 'threshold', 'hm', 'tempo'] },
-    Taper: { min: 0, purpose: 'Shed fatigue. Less distance, same effort.', menu: ['hm'] }
+    Base: { name: 'Base', min: 32, purpose: 'Get used to running often. One harder session a week.', menu: ['sub', 'sub', 'hills'] },
+    Threshold: { name: 'Stamina', min: 20, purpose: 'Lift the pace you can hold for an hour.', menu: ['threshold', 'sub', 'hills', 'threshold', 'sub', 'short'] },
+    Build: { name: 'Build', min: 10, purpose: 'More distance, and some faster running.', menu: ['threshold', 'sub', 'vo2', 'tempo', 'threshold', 'vo2'] },
+    Specific: { name: 'Race pace', min: 2, purpose: 'Learn to hold race pace on tired legs.', menu: ['hm', 'threshold', 'hm', 'tempo'] },
+    Taper: { name: 'Fresh legs', min: 0, purpose: 'Run less and keep the same effort, so you start the race rested.', menu: ['hm'] }
   };
   // With a pace goal and a long runway, faster reps take the place of some threshold late in the plan. Same number of hard days, fewer hard minutes.
   const GOAL_MENU = { Build: ['threshold', 'vo2', 'sub', 'vo2', 'tempo', 'vo2'], Specific: ['hm', 'threshold', 'hm', 'vo2'] };
@@ -386,10 +386,10 @@
     if (recent.length >= 2 && diff(t, recent[recent.length - 1].date) <= 7) { F.down = 1; out.push('Two hard sessions fell short in 14 days, so this week steps back by a quarter with no more hard work.'); }
     if (last?.v === 'miss' && diff(t, last.date) <= 7) { F.miss = last.date; out.push('The last hard session stopped early, so the next hard day turns easy. Then that session returns one step shorter.'); }
     else if (last && !F.down && diff(t, last.date) <= 10 && diff(c.race, t) > 7) {
-      const n = S[last.run.type].name.toLowerCase();
-      if (last.v === 'up') out.push(`Your last ${n} session went to plan. It steps up as soon as your weekly running time allows.`);
-      if (last.v === 'down') out.push(`Your last ${n} session was harder than intended. It drops one step next time.`);
-      if (last.v === 'same') out.push(last.blind ? `Rate your last ${n} session and I can decide whether to step it up. Until then it repeats.` : last.hrHigh ? `Heart rate ended above threshold in your last ${n} session, so it repeats before moving up.` : `Your last ${n} session was on the edge of its target effort, so it repeats before moving up.`);
+      const n = last.run.type === 'longhm' ? 'long run with a race pace finish' : S[last.run.type].name.toLowerCase() + ' session';
+      if (last.v === 'up') out.push(`Your last ${n} went to plan. It gets a little harder once your weekly running time allows.`);
+      if (last.v === 'down') out.push(`Your last ${n} was harder than intended. It drops one step next time.`);
+      if (last.v === 'same') out.push(last.blind ? `Rate your last ${n} and I can decide whether to step it up. Until then it repeats.` : last.hrHigh ? `Your heart rate ended too high in your last ${n}, so it repeats before moving up.` : `Your last ${n} was on the edge of its target effort, so it repeats before moving up.`);
     }
     const hurt = [...state.checks.filter(x => x.pain >= 4 && x.date <= t).map(x => x.date), ...real.filter(r => r.pain >= 4).map(r => r.date)].sort().pop();
     if (hurt && diff(t, hurt) <= 7) { F.hurt = hurt; if (diff(t, hurt) > 0) out.push('You reported pain above 3 of 10 this week. No hard sessions until seven days have passed.'); }
@@ -603,7 +603,7 @@
       let menu = c.strong && c.proven && GOAL_MENU[phase] || PHASE[phase].menu; if (c.finish || c.w0 < 12) menu = menu.map(x => x === 'vo2' ? 'sub' : x); if (c.finish) menu = menu.map(x => x === 'hm' ? 'sub' : x);
       let sid = menu[(prevKeys + kDone) % menu.length]; if (!c.f.lt2v && S[sid].cat === 'spd' && sid !== 'hills') sid = 'hills'; const least = S[sid].levels[0]; if (!used || least[0] * least[1] > Math.max(16, limit(sid)) + 3) sid = 'sub'; if (phase === 'Taper') return sid === 'sub' ? ['sub', 1, 'Short and controlled. Fitness is already there.'] : ['hm', 1, 'Short and at race pace. Fitness is already there.'];
       let lv = budget(sid);
-      const why = S[sid].cat === 'spd' && menu === GOAL_MENU[phase] ? 'Faster reps take the place of a threshold session here, so the week has no extra hard day.' : S[sid].cat === 'spd' ? 'You get one speed or hill session for every two threshold sessions.' : 'Most of your hard work sits at or just under threshold, where you can do more of it and recover.';
+      const why = S[sid].cat === 'spd' && menu === GOAL_MENU[phase] ? 'Faster reps take the place of a steadier hard session here, so the week has no extra hard day.' : S[sid].cat === 'spd' ? 'You get one speed or hill session for every two steadier hard ones.' : 'Most of your hard running is comfortably hard, not all out. You can do more of it and still recover.';
       return [sid, down ? Math.max(1, lv - 1) : lv, why];
     };
     // Long run first, so the easy days can share what is left.
@@ -632,7 +632,7 @@
       if (isToday && R.level === 'stop') { why.push(R.ill === 'fever' ? 'A fever or chest symptoms mean no running until they clear.' : `Pain at ${R.pain} of 10 is above the running limit. Rest today, and get it checked if it stays.`); x = build(c, 'rest'); }
       else if (isToday && F.hold) { x = build(c, 'rest'); why.push(F.holdDays >= 7 ? 'This has gone on for a week or more. See a physio or doctor before you run again.' : F.hold === 'pain' ? 'Your last report was pain above 3 of 10. Rest until you check in at 3 or lower.' : 'You reported a fever. Rest until you mark yourself well in the check-in.'); }
       else if (isToday && swap?.date === d.date && (swap.type === 'rest' || s)) { why.push('You chose something lighter today. The rest of the week adjusts around it.'); x = build(c, swap.type, { min: swap.min || (swap.type === 'recovery' ? 25 : easyLeft) }); }
-      else if (!s) { x = build(c, 'rest'); if (isOff(c, d.date)) x.off = 1; why.push(d.date < c.start ? 'Your plan has not started yet.' : x.off ? 'Time off. Nothing to make up afterwards.' : raceI && d.i === raceI - 1 ? 'Race is tomorrow. Stay off your legs.' : hardAgo <= 1 ? 'Your legs are still absorbing yesterday.' : n < c.n && !c.proven ? `You chose ${c.n} runs a week. It is ${n} for now, so new legs get more rest. The next one joins in week ${n === 3 ? 5 : 13}.` : n === 3 ? 'With three runs a week, every run gets a day off after it.' : 'Rest is part of the plan. Fitness builds between runs.'); }
+      else if (!s) { x = build(c, 'rest'); if (isOff(c, d.date)) x.off = 1; why.push(d.date < c.start ? 'Your plan has not started yet.' : x.off ? 'Time off. Nothing to make up afterwards.' : raceI && d.i === raceI - 1 ? 'Race is tomorrow. Stay off your legs.' : hardAgo <= 1 ? 'Your legs are still recovering from yesterday.' : n < c.n && !c.proven ? `You chose ${c.n} runs a week. It is ${n} for now, so new legs get more rest. The next one joins in week ${n === 3 ? 5 : 13}.` : n === 3 ? 'With three runs a week, every run gets a day off after it.' : 'Rest is part of the plan. Fitness builds between runs.'); }
       else if (s.k === 'X') { const far = Math.max(0, ...runs.filter(r => diff(d.date, r.date) <= 42 && r.date < d.date).map(r => r.km)); x = build(c, 'race', { walk: far < 14 });
         if (isToday && (R.pain || R.ill)) why.push(R.pain ? 'You reported pain today. If it changes how you run, do not start, and stop if it climbs above 3 of 10.' : 'You have a cold. Do not race if it is in your chest or you have any fever.');
         if (c.finish || far < 14) why.push('Your longest recent run is well short of 13.1 miles. Run easy, take walk breaks from the start, and finish, or move to a later race.'); else why.push('Race day. The first three miles should feel too slow.'); }
@@ -691,7 +691,7 @@
   function plan(state) {
     const c = context(state); c.credit = credits(c, state.runs.filter(r => !r.sim && r.date <= c.today).sort(byDate)); const F = flags(state, c), ws = weekStart(c.today, c.wend); let runs = state.runs.filter(r => r.date <= c.today).sort(byDate); const weeks = [];
     const last = Math.max(0, Math.round(diff(c.wsR, ws) / 7));
-    for (let i = 0; i <= last || i < 2; i++) { const W = buildWeek(c, state, runs, addDays(ws, 7 * i), F); weeks.push(W); if (!i && F.steady && !W.down && !W.lay) F.notes.push(F.steady); if (!i && F.pushed && !W.down) F.notes.push('You are absorbing the training well, so this week goes up to 5% past your recent best, inside every safety limit.'); runs = runs.concat(W.made || []); if (i > 60) break; }
+    for (let i = 0; i <= last || i < 2; i++) { const W = buildWeek(c, state, runs, addDays(ws, 7 * i), F); weeks.push(W); if (!i && F.steady && !W.down && !W.lay) F.notes.push(F.steady); if (!i && F.pushed && !W.down) F.notes.push('The training is going well, so this week goes up to 5% past your recent best, inside every safety limit.'); runs = runs.concat(W.made || []); if (i > 60) break; }
     // A stop from an earlier day holds until a new check-in clears it.
     if (F.hold) Object.assign(c.ready, { level: 'stop', hold: F.hold });
     const all = weeks.flatMap(w => w.days.map(d => ({ ...d, w: w.w, phase: w.phase }))), next7 = all.filter(d => d.date >= c.today).slice(0, 7), today = next7[0];
@@ -760,11 +760,24 @@
   function guessType(run, P, planned) {
     const v = runV(run), n = (run.name || '').toLowerCase(), f = P.f;
     if (planned && S[planned[0]] && planned[0] !== 'rest' && Math.abs(run.km - planned[2]) <= planned[2] * 0.3) return { type: planned[0], level: planned[1] };
-    if (/\brace\b|parkrun|10k tune|half marathon$/.test(n)) return { type: run.km > 18 ? 'race' : 'tuneup' }; if (/\btest\b|time trial/.test(n)) return { type: 'test' }; if (/tempo/.test(n)) return { type: 'tempo' }; if (/threshold|cruise/.test(n)) return { type: 'threshold' }; if (/\bhills?\b/.test(n)) return { type: 'hills' }; if (/interval|speed|vo2|repeat|track/.test(n)) return { type: 'short' };
+    if (/\brace\b|parkrun|10k tune|half marathon$/.test(n)) return { type: run.km > 18 ? 'race' : 'tuneup' }; if (/\btest\b|time trial/.test(n)) return { type: 'test' }; if (/tempo|strong block/.test(n)) return { type: 'tempo' }; if (/threshold|cruise|comfortably hard/.test(n)) return { type: 'threshold' }; if (/\bhills?\b/.test(n)) return { type: 'hills' }; if (/interval|speed|vo2|repeat|track/.test(n)) return { type: 'short' };
     if (f.lt2hr && run.hr > (f.lt1hr + f.lt2hr) / 2 + 2 || f.lt2v && v > f.lt2v * 0.92) return { type: 'tempo' };
     if (run.km >= Math.max(7, (P.longest || 0) * 0.85)) return { type: 'long' }; return { type: 'easy' };
   }
 
-  root.Coach = { VERSION, KM_MI, HALF, Z, S, PHASE, iso, at, addDays, diff, vdot, raceTime, thresholdFromEffort, vdotFromThreshold, goalNeed, thresholdLog, fitness, zones, readiness, band, plan, review, verdict, target, drift, reps, moveOptions, distribution, series, sameRun, guessType, restingHr, isKey, isLong, isTest, catOf, weekStart, mean, median, sd, clamp };
+  // Which of today's notes are news. A note stays for the day it first appears, and comes back when a new run or a new week is behind it, or after
+  // two weeks away. Anything about pain, illness or a race that is too close is never old. said: {note: [first day, last day]}, kept by the app.
+  const ALWAYS = /pain|physio|fever|later race|^Rate your/i;
+  function news(notes, said, state, week) {
+    const t = state.today, real = state.runs.filter(r => !r.sim && r.date <= t).sort(byDate), last = f => real.filter(f).pop()?.date || '', out = { fresh: [], old: [], said: {} };
+    for (const k in said || {}) if (Array.isArray(said[k]) && /^\d{4}-\d\d-\d\d$/.test(said[k][1]) && diff(t, said[k][1]) <= 14 && diff(t, said[k][1]) >= 0) out.said[k] = said[k];
+    for (const n of notes) {
+      const pc = /training paces are ([\d.]+)%/.exec(n), ref = pc ? Math.round(pc[1]) : /days since your last run/.test(n) ? last(() => 1) : /\blast\b.*(session|race pace finish)/.test(n) ? last(isKey) : /last long run/.test(n) ? last(isLong) : /last easy run/.test(n) ? last(r => catOf(r) === 'easy') : /this week/i.test(n) ? week : '';
+      const k = n.replace(/[\d.]+/g, '#') + '|' + ref, was = out.said[k], first = was ? was[0] : t; out.said[k] = [first, t]; (ALWAYS.test(n) || first === t ? out.fresh : out.old).push(n);
+    }
+    return out;
+  }
+
+  root.Coach = { VERSION, news, KM_MI, HALF, Z, S, PHASE, iso, at, addDays, diff, vdot, raceTime, thresholdFromEffort, vdotFromThreshold, goalNeed, thresholdLog, fitness, zones, readiness, band, plan, review, verdict, target, drift, reps, moveOptions, distribution, series, sameRun, guessType, restingHr, isKey, isLong, isTest, catOf, weekStart, mean, median, sd, clamp };
   if (typeof module !== 'undefined') module.exports = root.Coach;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -108,7 +108,7 @@
     title: 'Plan arc', question: 'Am I on course for race day?',
     build(S, E) {
       const cap = `${E.U === 'mi' ? 'Miles' : 'Kilometers'} per week`, many = E.unit + 's', P = E.dist, race = S.race || {}, rd = dn(race.date);
-      const all = arr(S.weeks).map(w => ({ ...w, n: dn(w.start), plan: ok(w.plan) ? p0(w.plan) : null, done: p0(w.done), phase: txt(w.phase) }))
+      const all = arr(S.weeks).map(w => ({ ...w, n: dn(w.start), plan: ok(w.plan) ? p0(w.plan) : null, done: p0(w.done), phase: txt(root.Coach?.PHASE[w.phase]?.name || w.phase) }))
         .filter(w => w.n != null && !(w.w < 0)).sort((a, b) => a.n - b.n), first = all.findIndex(w => ok(w.plan)), plan = first < 0 ? [] : all.slice(first);
       if (!plan.length && !sum(all, 'done')) return none('Add a race date to see the road there.', [{ cap }]);
       /* 12 weeks shows 4 back and 8 ahead; with no range given the whole plan is the point. */
@@ -243,7 +243,7 @@
   const steps = (R, g, k, end) => R.map((o, i) => (i ? 'H' : 'M') + f1(g.X(o.n)) + (i ? 'V' : ' ') + f1(g.Y(o[k]))).join('') + 'H' + f1(g.X(end));
 
   K.threshold = {
-    title: 'Threshold pace', question: 'Is the pace I can hold for an hour improving?',
+    title: 'Your one hour pace', question: 'Is the pace I can hold for an hour improving?',
     build(S, E) {
       const list = dated(S.thr, E).filter(o => pos(o.v)).map(o => ({ ...o, s: E.sec(o.v) })), need = pos((S.goal || {}).need) ? E.sec(S.goal.need) : null, cap = `Pace per ${E.unit}, faster is up`, ref = need && { v: need, t: `Goal needs ${clock(need)}` };
       if (!list.length) return none('Log a 20 minute test to set this.', [{ cap }]);
@@ -262,7 +262,7 @@
               { at: end, t: clock(z.s), sides: slower ? 'down up' : 'up down' }, R.length > 1 && { at: at(a), t: clock(a.s), sides: slower ? 'up' : 'down' }], g, R.map(at));
         } }],
         pts: R.map(o => ({ x: o.n, y: [o.s], a: `${clock(o.s)} /${E.U}`, b: join([cap1(txt(o.src)), wmd(o.set)]) })),
-        key: [R.some(o => o.set === o.n) && ['rim', 'thr', 'Threshold test or sync'], ['line', 'ink', 'Pace in use']],
+        key: [R.some(o => o.set === o.n) && ['rim', 'thr', 'Pace test or sync'], ['line', 'ink', 'Pace in use']],
         head: ['Date', `Pace /${E.U}`, 'Source'], rows: R.map(o => [md(o.set), clock(o.s), cap1(txt(o.src))])
     }; }
   };
@@ -292,7 +292,7 @@
     }; }
   };
 
-  const MIX = [['easy', 'Easy'], ['thr', 'Threshold'], ['spd', 'Speed']];
+  const MIX = [['easy', 'Easy'], ['thr', 'Comfortably hard'], ['spd', 'Speed']];
   K.mix = {
     title: 'Minutes by intensity', question: 'Is easy staying easy?',
     build(S, E) {
@@ -322,7 +322,7 @@
           x: i + 0.5, tag: o.t ? `${round(o.t)} min` : '', tagY: o.t, a: o.t ? `${round(o.t)} min, ${round(o.easy / o.t * 100)}% easy` : 'No running',
           b: `Week of ${md(o.n)}` + (o.t ? `: easy ${round(o.easy)}, threshold ${round(o.thr)}, speed ${round(o.spd)}` : '')
         })),
-        key: MIX.map(([k, t]) => ['box', k, `${t} ${share[k]}%`]), head: ['Week of', 'Easy', 'Threshold', 'Speed', 'Total'],
+        key: MIX.map(([k, t]) => ['box', k, `${t} ${share[k]}%`]), head: ['Week of', 'Easy', 'Comfortably hard', 'Speed', 'Total'],
         rows: W.map(o => [md(o.n), round(o.easy), round(o.thr), round(o.spd), round(o.t)])
     }; }
   };
