@@ -27,6 +27,7 @@ jobs:
       - run: node tests/dates-test.js
       - run: node tests/coach-test.js
       - run: node tests/adapt-test.js
+      - run: node tests/finish-test.js
       - run: node tests/sync-test.js
       - run: node tests/files-test.js
       - run: node tests/record-test.js

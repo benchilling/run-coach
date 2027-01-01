@@ -1,7 +1,7 @@
 // Coaching engine: pure functions, no page access. Spec: research/training.md
 // Units inside: speed m/s, distance km, time minutes, heart rate bpm, dates local YYYY-MM-DD.
 (function (root) {
-  const VERSION = '4.3', DAY = 864e5, KM_MI = 1.609344, HALF = 21.0975;
+  const VERSION = '4.4', DAY = 864e5, KM_MI = 1.609344, HALF = 21.0975;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const sum = a => a.reduce((s, x) => s + x, 0), mean = a => sum(a) / a.length;
   const median = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
@@ -379,6 +379,16 @@
     return { sid, type: sid, title, sub, goal: d.goal, main: d.main, cat: d.cat, blocks, km: sum(blocks.map(x => km(x.min, v(x.z)))) * (c.rw && (d.kind === 'easy' || sid === 'long') ? rwPace(c.rw) : 1), min: sum(blocks.map(x => x.min)), work: sum(blocks.filter(x => x.z === d.main && d.kind !== 'easy' && sid !== 'long').map(x => x.min)), level };
   }
 
+  // Run-walk weeks all hold the same kind of run, so each one gets its own small idea. Time, distance and effort stay exactly as planned.
+  const IDEAS = [['tall and light', 'Run tall, as if a string lifts the top of your head. Let your shoulders drop on every walk.'], ['a new street', 'Turn down one street you have never run before. That is the whole task.'], ['quiet feet', 'Try to hear your feet less. Short, soft steps usually do it.'], ['tell a story', 'Say a few full sentences out loud in each run part. If you cannot, slow down.'],
+    ['one good playlist', 'Pick music you love, and let the walk breaks be for the chorus.'], ['look around', 'Find three things you would have missed from a car.'], ['slow start', 'Make the first run part your slowest. Finish feeling you could go again.'], ['loose hands', 'Hold your hands as if they carry a potato chip you must not break.'], ['breathe low', 'Breathe into your belly, and let the walk breaks bring your breath all the way back.'], ['same route, calmer', 'Repeat a route you know, and try to finish it less tired than last time.']],
+    LONG_IDEAS = [['bring someone', 'Go with a friend or cousin if you can. Talking is the best pace guide there is.'], ['somewhere pretty', 'Pick a park, the water or a trail. This is the one run of the week worth a drive.'], ['patience', 'The first half should feel too easy. The second half is where the distance is built.'], ['halfway and home', 'Run out for half the time, turn around, and see how even you can keep it.']];
+  const ideaFor = (date, long) => { const a = long ? LONG_IDEAS : IDEAS; return a[((long ? Math.floor(diff(date, '2026-01-05') / 7) : diff(date, '2026-01-05')) % a.length + a.length) % a.length]; };
+  // What was planned on a day that has passed, kept by the app: [type, level, km].
+  const plannedOn = s => Object.entries(s.hist?.days || {}).filter(([, v]) => Array.isArray(v));
+  // Tests that were planned and not run since the last one. After two, the plan stops asking until the runner puts it back (testOn), or about two months have passed.
+  const skippedTests = (state, real) => { const since = [real.filter(isTest).map(r => r.date).sort().pop() || '', state.settings.testOn || ''].sort().pop(); return plannedOn(state.settings).filter(([d, v]) => ['test', 'tuneup'].includes(v[0]) && d > since && d < state.today && diff(state.today, d) <= 60 && !real.some(r => r.date === d && isTest(r))).length; };
+
   // Flags read from real results that bend the plan from today on.
   function flags(state, c) {
     const t = c.today, out = [], real = state.runs.filter(r => !r.sim).sort(byDate), V = real.map(r => { const x = verdict(r, c.hrT); return x && { ...x, date: r.date, run: r }; }).filter(Boolean), last = V[V.length - 1], F = { notes: out, V };
@@ -407,6 +417,10 @@
     if (dr > 8 && !(lp && diff(lr.date, lp.date) <= 21 && dOf(lp) > 5)) { F.longX = 0.85; out.push(`Heart rate drifted ${dr}% on your last long run, so the next one is shorter.`); } else if (dr > 5) { F.longHold = Math.max(lr.km, lp ? lp.km : 0); out.push(`Heart rate drifted ${dr}% on your last long run, so the next one repeats the distance. Start it slower.`); }
     const e = real.filter(r => catOf(r) === 'easy' && r.hr).pop(), top = c.z.easy.hr?.[1];
     if (e && top && diff(t, e.date) <= 7 && (e.hr > top + 2 || e.rpe >= 5)) { F.slow = 1; out.push(`Your last easy run ${e.hr > top + 2 ? `averaged ${Math.round(e.hr)} bpm, ${Math.round(e.hr - top)} above your easy limit` : `felt like ${e.rpe} of 10`}. Start the next one slower, and walk if you need to.`); }
+    F.noTest = skippedTests(state, real) >= 2; if (F.noTest) out.push('The test was planned twice and did not happen, so the plan stops asking. Hard days go by effort instead. You can put the test back on the Goal page.');
+    // Running well past the plan, again and again. It never earns praise or a bigger week.
+    const ran6 = plannedOn(state.settings).filter(([d]) => d < t && diff(t, d) <= 28).sort((a, b) => a[0] < b[0] ? 1 : -1).map(([d, v]) => [v[2], sum(real.filter(r => r.date === d).map(r => r.km))]).filter(x => x[0] > 0 && x[1] > 0).slice(0, 6);
+    const far = ran6.filter(([p, k]) => k > p * 1.15 && k - p > 0.6).length; if (far >= 3) { F.over = far; out.push(`${far} of your last ${ran6.length} runs went well past the planned distance. Stop where the plan stops. More distance comes by itself, and your legs need time to catch up with your lungs.`); }
     const e3 = real.filter(r => catOf(r) === 'easy' && !isLong(r) && r.hr && diff(t, r.date) <= 21).slice(-3);
     const lk = real.filter(isKey).pop();   // at most every other hard day, so a wrong max heart rate cannot stop the plan
     if (top && c.f.hrErr < 12 && lk && diff(t, lk.date) <= 9 && e3.length === 3 && e3.filter(r => r.hr > top + 2).length >= 2) { F.grey = 1; out.push('Two of your last three easy runs were above your easy limit, so the next hard day turns easy. If they truly felt easy, check your max heart rate in Setup.'); }
@@ -441,7 +455,7 @@
     const missed = Math.min(...away) >= 14 && ran(14) < Math.ceil(n * 2 * 0.6);
     const alone = signs.length === 1 && mk('Heart rate at pace').bad; if (signs.length && !alone || missed) { F.steady = `${signs.length && !alone ? Say : 'Several runs were missed in the last two weeks'}, so this week holds its distance instead of growing.`; return; }
     const pain = [...real, ...state.checks].some(x => x.pain >= 1 && within(x.date, 28)), rated = easy.filter(r => r.rpe).length >= 2 || checks.some(x => x.fatigue);
-    if (c.proven && !c.finish && diff(t, c.start) >= 28 && !pain && rated && c.ready.trend != null && c.ready.trend >= 0 && !signs.length && c.ready.level === 'go' && Math.min(...away) === 99 && ran(28) >= n * 4 * 0.85 && !F.notes.some(x => /drifted|above your easy limit|hard running/.test(x))) F.push = 1;
+    if (c.proven && !c.finish && !F.over && diff(t, c.start) >= 28 && !pain && rated && c.ready.trend != null && c.ready.trend >= 0 && !signs.length && c.ready.level === 'go' && Math.min(...away) === 99 && ran(28) >= n * 4 * 0.85 && !F.notes.some(x => /drifted|above your easy limit|hard running/.test(x))) F.push = 1;
   }
 
   // Time off of 8 days or more, real or planned. BACK is the share of the old level to return to, week by week. CALM is the days without hard running.
@@ -566,10 +580,14 @@
     const whole = lay; if (!raceI) { lay = { ...lay }; for (const k in lay) if (days[k - 1].date < c.start) delete lay[k]; }
     if (cur && F.down) for (const k in lay) if (lay[k] === 'K' && days[k - 1].date >= c.today) lay[k] = 'E';
     for (const mv of [].concat(c.s.move || [])) if (mv.from >= ws && mv.to <= end) { const a = diff(mv.from, ws) + 1, b = diff(mv.to, ws) + 1; if (lay[a] && !lay[b] && !isOff(c, mv.to)) { lay[b] = lay[a]; delete lay[a]; } }
+    // A missed long run, moved by the runner to one of the next three days. In the week it was missed it takes its own place, and in the next one that of an easy run, so no week gains a day.
+    const mk = c.s.makeup, ran = d => runs.some(r => !r.sim && r.date === d), mkOk = cur && mk && mk.to >= ws && mk.to <= end && diff(mk.to, mk.from) > 0 && diff(mk.to, mk.from) <= 3 && w >= 2 && !runs.some(r => r.date > mk.from && r.date < mk.to && isLong(r)) && (mk.to < c.today ? ran(mk.to) : mk.to === c.today && ran(mk.to) || canRun(mk.to) && !F.hurt && !F.hold && !F.down && !F.soft), mkI = mkOk ? diff(mk.to, ws) + 1 : 0;
+    if (mkI && !['K', 'L', 'X', 'P'].includes(lay[mkI])) { const soft = i => 'ESR'.includes(lay[i] || '-'), own = diff(mk.from, ws) + 1, e = own > 0 && lay[own] === 'L' ? own : lay[mkI] ? mkI : [1, 2, 3, 4, 5, 6, 7].find(i => i > mkI && soft(i)) || [7, 6, 5, 4, 3, 2, 1].find(i => i < mkI && soft(i) && !ran(days[i - 1].date)); if (e) { delete lay[e]; lay[mkI] = 'M'; } }
+    const mkKm = Math.min(mk?.km || 0, tg.cap, Math.max(tg.long, tg.longest));
     const keyN = Math.max(1, Object.values(lay).filter(k => k === 'K').length);
     let slots = Object.entries(lay).map(([i, k]) => ({ i: +i, k, date: days[i - 1].date })).sort((a, b) => a.i - b.i);
     const done = runs.filter(r => r.date >= ws && r.date <= end && !r.sim).sort(byDate), kindOf = r => r.type === 'race' && raceI ? 'X' : isLong(r) || !isKey(r) && r.km >= Math.max(8, tg.long * 0.85) ? 'L' : isKey(r) ? 'K' : 'E';
-    const fits = (k, s) => k === 'K' ? s.k === 'K' || s.k === 'P' : k === 'E' ? 'ESR'.includes(s.k) : s.k === k;
+    const fits = (k, s) => k === 'K' ? s.k === 'K' || s.k === 'P' : k === 'E' ? 'ESR'.includes(s.k) : s.k === k || k === 'L' && s.k === 'M';
     if (cur || end < c.today) {
       for (const r of done) { const k = kindOf(r), same = slots.find(x => !x.got && x.date === r.date && k === 'E' && 'KP'.includes(x.k)), s = same || slots.filter(x => !x.got && fits(k, x)).sort((a, b) => Math.abs(diff(a.date, r.date)) - Math.abs(diff(b.date, r.date)))[0]; if (s) { s.got = r; } }
       const keyLate = slots.filter(s => s.k === 'K' && !s.got && s.date < c.today);
@@ -596,7 +614,7 @@
       // For a new runner, or after two weeks off or more, two controlled sessions come before any test.
       const from = backOn(runs) || (c.wait ? c.start : null), used = !from || runs.filter(r => r.date >= from && isKey(r) && !isTest(r)).length + kDone >= 2;
       const first = !runs.some(r => r.type === 'test');
-      if (phase !== 'Taper' && used) {
+      if (phase !== 'Taper' && used && !F.noTest) {
         if (!tested && !c.f.lt2v && !runs.some(r => r.type === 'test' && r.sim) && runs.filter(r => r.date < s.date).length >= 3) return ['test', 1, 'There is no pace to work from yet. This test sets every target.'];
         if (!tested && !kDone && (t && age >= 21 || cur && F.retest)) return t === 'tuneup' && !c.finish && mins(10, c.z.race10.v ? mean(c.z.race10.v) : c.vE * SPD_GUESS.race10) <= 70 ? ['tuneup', 1, 'Five to six weeks out is the right time to find your real race pace.'] : ['test', first ? 1 : 2, 'It has been long enough since your last test to check whether your paces still fit.'];
       }
@@ -613,7 +631,8 @@
     function isTestSid(x) { return x === 'test' || x === 'tuneup'; }
     // A test stands alone, so the long run of that week is easy the whole way.
     if (tested && longPlan?.sid === 'longhm') longPlan = build(c, 'long', { km: tg.long, walk: c.finish || !c.proven && tg.longest < 10 });
-    const keyKm = sum([...plannedKeys.values()].map(([sid, lv]) => build(c, sid, { level: lv }).km));
+    const mkPlan = slots.some(s => s.k === 'M') ? build(c, 'long', { km: mkKm, walk: c.finish || !c.proven && tg.longest < 10 }) : null;
+    const keyKm = (mkPlan?.km || 0) + sum([...plannedKeys.values()].map(([sid, lv]) => build(c, sid, { level: lv }).km));
     const share = easySlots.length ? (tg.T - got - (longPlan?.km || 0) - keyKm) / (easySlots.length - 0.3 * easySlots.filter(s => s.k === 'R').length) : 0;
     // No easy run is longer than the longest recent run, which matters while runs are short. With walk breaks they grow along with the long run.
     const most = Math.max(20, Math.min(clamp(mins(tg.longest * 0.7, c.vE), 30, 60), mins(tg.longest, c.vE * (c.rw ? rwPace(c.rw) : 1)))), ramp = c.rw ? c.proven || tg.back ? 30 : down || tg.lay ? 20 : clamp(0.6 * mins(tg.longest, c.vE * rwPace(c.rw)), 20, n === 5 ? 25 : 30) : [20, 25][step] || added && 25;
@@ -641,7 +660,8 @@
         const reduce = isToday && R.level === 'reduce', cut = reduce ? 0.75 : 1, redWhy = R.pain ? 'You reported some pain, so today is short and easy. Stop if it climbs above 3 of 10.' : R.ill ? 'You have a cold, so today is short and easy.' : `${R.bad} recovery markers are off, so today is easy and 25% shorter.`;
         const simGap = cur || !runs.length ? 0 : diff(d.date, runs.filter(r => r.date < d.date).map(r => r.date).sort().pop() || d.date);
         const comeback = simGap >= 8 && !made.length || cur && F.gap >= 4 && diff(c.today, c.start) >= 4 && !made.length && !done.length;
-        if (s.k === 'L') {
+        if (s.k === 'M') { const no = hardAgo < 2 || comeback || reduce; x = no ? build(c, 'easy', { min: Math.min(30, most) }) : mkPlan; x = { ...x, makeup: no ? undefined : 1 }; why.push(no ? 'Too close to a hard day or a break for a long run, so this one is easy.' : 'Your missed long run, moved here. The week holds no more runs than planned.'); }
+        else if (s.k === 'L') {
           const easyL = R.level === 'reduce' && isToday && (R.pain || R.ill) ? redWhy : F.soft && diff(d.date, F.soft) <= 7 ? 'You reported pain or a fever in the last seven days, so this long run becomes a short easy run.' : hardAgo < 2 ? 'Yesterday was hard or long, so the long run is skipped this week.' : comeback ? 'The first run after a break is easy.' : '';
           if (easyL) { x = build(c, 'easy', { min: Math.min(30, most) }); why.push(easyL); x.converted = 1; }
           else {
@@ -668,6 +688,7 @@
           if (slowly) why.push('Your last easy run was too hard. Start this one slower than feels natural.');
         }
       }
+      if (c.rw && ['easy', 'long'].includes(x.sid) && /^(Long run|Run)-walk$/i.test(x.title)) { const q = ideaFor(d.date, x.sid === 'long'); x = { ...x, title: `${x.title}: ${q[0]}`, goal: q[1] }; }
       out.days.push({ date: d.date, why, ...x }); if (x.type !== 'rest') made.push({ date: d.date, type: x.type, km: x.km, min: x.min, level: x.level, sim: 1, down: down || undefined, converted: x.converted });
       if (['test', 'tuneup'].includes(x.type)) out.test = x.type;
     }
@@ -701,12 +722,31 @@
     if (days >= 0 && days < 21 && avg4 >= 22) avg4 = Math.max(avg4, kmIn(state.runs, addDays(c.race, -48), addDays(c.race, -21)) / 4);
     // When the plan itself ends in a run-walk finish, distance is the limit, whatever the pace on file says.
     const short = c.goal && c.goal.status !== 'done' && all.some(d => d.type === 'race' && d.main === 'easy') ? { status: 'short', race: false } : {};
-    return { f, z: c.z, ready: c.ready, week: next7, weeks, today, next: next7.find(d => d.type !== 'rest') || all.find(d => d.date > c.today && d.type !== 'rest') || today, notes: F.notes,
+    const road = roadTo(c, state, weeks, F); if (road?.say) F.notes.push(road.say);
+    return { road, noTest: F.noTest, f, z: c.z, ready: c.ready, week: next7, weeks, today, next: next7.find(d => d.type !== 'rest') || all.find(d => d.date > c.today && d.type !== 'rest') || today, notes: F.notes,
       phase: { name, purpose: PHASE[name]?.purpose || 'Recover, then pick the next goal.', number: Math.min(total, c.w0 - w + 1), total, w }, start: { ...c.begin, weeks: Math.max(0, Math.round(diff(c.race, c.start) / 7)), picks: freeDays(c.s), off: c.offs.find(o => c.today >= o.from && c.today <= o.to) || null },
       race: { date: c.race, days, virtual: c.virtual, name: c.s.raceName || 'Half marathon', finish: c.finish },
       goal: c.goal ? { ...c.goal, ...short, marks: checkpoints(c, state, weeks), five: readyForFive(c, state) } : null, longest: longs, predict: f.vdot ? predict(f.vdot, longs, avg4) : null, levels: levels(state.runs, c.hrT, c.today), ctx: c };
   }
   const predict = (vd, longest, avg4) => { const t = raceTime(vd, HALF), k = longest >= 19 && avg4 >= 32 ? 0.04 : 0.08; return { lo: t, hi: t * (1 + k), k }; };
+
+  // Will the long runs get there? Looked at all the time, said once a month. The plan assumes every run happens, so its own longest run is the best case.
+  // This one counts only the share of long runs that did happen over the last eight weeks.
+  const ROAD_MIN = 14;   // km. Under this the plan ends in a run-walk finish
+  function roadTo(c, state, weeks, F) {
+    const t = c.today, w = weeks[0].w; if (w < 3 || diff(t, c.start) < 42) return null; const real = state.runs.filter(r => r.date >= c.start && r.date <= t), ahead = weeks.slice(1).filter(x => x.w >= 2), now = Math.max(0, ...real.filter(r => diff(t, r.date) <= 30).map(r => c.credit.get(r) ?? r.km)), best = Math.max(now, ...ahead.map(x => x.long));
+    const n = Math.min(8, Math.floor(diff(t, c.start) / 7)), did = [...Array(n)].filter((_, k) => { const g = real.filter(r => diff(t, r.date) > k * 7 && diff(t, r.date) <= k * 7 + 7); return g.some(r => isLong(r)); }).length, share = did / n;
+    // Each missed long run costs more than its own step, because the next one may only be 10% past the longest of the last 30 days.
+    const reach = Math.min(best, Math.max(now, now + (best - now) * clamp((share - 0.4) / 0.6, 0, 1))), behind = reach < ROAD_MIN;
+    return { best, now, share, reach, did, n, behind, weeks: w, month: t.slice(0, 7), say: !behind || F.hold || F.hurt ? '' : `Your long runs are falling behind the race: ${did} of the last ${n} happened. A comfortable finish needs one of about {km:${ROAD_MIN}} or more before race day. ${w >= 8 ? 'There is time. Put the long run first, even in weeks when others slip.' : 'Keep every long run you can, plan on run-walk from the start, or choose a later race.'}` };
+  }
+  // A long run missed in the last three days, and the days it could still move to. Each day is checked by building the plan with it.
+  function makeupFor(state, P) {
+    const t = state.today, s = state.settings, real = state.runs.filter(r => r.date <= t); if (P.ready.level !== 'go' && P.ready.level !== 'watch' && P.ready.level !== 'unknown' || P.phase.w < 2 || P.start.off) return null;
+    const m = [1, 2, 3].map(k => addDays(t, -k)).find(d => d >= P.ctx.start && ['long', 'longhm'].includes(s.hist?.days?.[d]?.[0]) && !isOff(P.ctx, d) && !real.some(r => r.date >= d && (isLong(r) || r.date === d))); if (!m || s.makeup?.from === m && (!s.makeup.to || s.makeup.to >= t)) return null;
+    const km = s.hist.days[m][2], keys = Q => Q.weeks[0].days.filter(d => d.date >= t && isKey(d) && d.type !== 'rest').length, had = keys(P), opts = [0, 1, 2].map(k => addDays(t, k)).filter(d => diff(d, m) <= 3 && !real.some(r => r.date === d)).map(d => { const Q = plan({ ...state, settings: { ...s, makeup: { from: m, to: d, km } } }), x = Q.weeks[0].days.find(y => y.date === d); return x?.makeup ? { date: d, km: x.km, min: x.min, loses: had - keys(Q) } : null; }).filter(Boolean);
+    return opts.length ? { from: m, km, days: opts.sort((a, b) => a.loses - b.loses || (a.date < b.date ? -1 : 1)) } : null;
+  }
 
   // Free days this week a session could move to without breaking the spacing rules.
   function moveOptions(P, date) {
@@ -772,12 +812,12 @@
     const t = state.today, real = state.runs.filter(r => !r.sim && r.date <= t).sort(byDate), last = f => real.filter(f).pop()?.date || '', out = { fresh: [], old: [], said: {} };
     for (const k in said || {}) if (Array.isArray(said[k]) && /^\d{4}-\d\d-\d\d$/.test(said[k][1]) && diff(t, said[k][1]) <= 14 && diff(t, said[k][1]) >= 0) out.said[k] = said[k];
     for (const n of notes) {
-      const pc = /training paces are ([\d.]+)%/.exec(n), ref = pc ? Math.round(pc[1]) : /days since your last run/.test(n) ? last(() => 1) : /\blast\b.*(session|race pace finish)/.test(n) ? last(isKey) : /last long run/.test(n) ? last(isLong) : /last easy run/.test(n) ? last(r => catOf(r) === 'easy') : /this week/i.test(n) ? week : '';
+      const pc = /training paces are ([\d.]+)%/.exec(n), ref = pc ? Math.round(pc[1]) : /days since your last run/.test(n) ? last(() => 1) : /\blast\b.*(session|race pace finish)/.test(n) ? last(isKey) : /last long run/.test(n) ? last(isLong) : /last easy run/.test(n) ? last(r => catOf(r) === 'easy') : /long runs are falling behind|well past the planned distance/.test(n) ? t.slice(0, 7) : /this week/i.test(n) ? week : '';
       const k = n.replace(/[\d.]+/g, '#') + '|' + ref, was = out.said[k], first = was ? was[0] : t; out.said[k] = [first, t]; (ALWAYS.test(n) || first === t ? out.fresh : out.old).push(n);
     }
     return out;
   }
 
-  root.Coach = { VERSION, news, KM_MI, HALF, Z, S, PHASE, iso, at, addDays, diff, vdot, raceTime, thresholdFromEffort, vdotFromThreshold, goalNeed, thresholdLog, fitness, zones, readiness, band, plan, review, verdict, target, drift, reps, moveOptions, distribution, series, sameRun, guessType, restingHr, isKey, isLong, isTest, catOf, weekStart, mean, median, sd, clamp };
+  root.Coach = { VERSION, news, makeupFor, ideaFor, KM_MI, HALF, Z, S, PHASE, iso, at, addDays, diff, vdot, raceTime, thresholdFromEffort, vdotFromThreshold, goalNeed, thresholdLog, fitness, zones, readiness, band, plan, review, verdict, target, drift, reps, moveOptions, distribution, series, sameRun, guessType, restingHr, isKey, isLong, isTest, catOf, weekStart, mean, median, sd, clamp };
   if (typeof module !== 'undefined') module.exports = root.Coach;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -16,7 +16,7 @@
     const gone = new Set([...(a.settings.gone || []), ...(b.settings.gone || [])]), runs = a.runs.filter(r => !gone.has(r.id)), by = (x, y) => { const m = new Map(y.map(o => [o.id, o])); for (const o of x) m.set(o.id, { ...m.get(o.id), ...o }); return [...m.values()]; };
     for (const r of b.runs) if (!gone.has(r.id) && !runs.some(x => x.id === r.id || r.rid && x.rid === r.rid || C.sameRun(x, r))) runs.push(r);
     const h = a.settings.hist || {}, k = b.settings.hist || {};
-    return { settings: { ...b.settings, ...a.settings, gone: [...gone].slice(-200), hist: { weeks: { ...k.weeks, ...h.weeks }, days: { ...k.days, ...h.days } } }, runs, days: by(a.days, b.days), checks: by(a.checks, b.checks) };
+    return { settings: { ...b.settings, ...a.settings, gone: [...gone].slice(-200), hist: { weeks: { ...k.weeks, ...h.weeks }, days: { ...k.days, ...h.days } }, ...(a.settings.str || b.settings.str ? { str: { ...b.settings.str, ...a.settings.str } } : {}) }, runs, days: by(a.days, b.days), checks: by(a.checks, b.checks) };
   }
   // Whose plan and answers to keep: the one that was set up, then the one with more runs, then the older plan.
   const leads = (a, b) => !!a.settings.done !== !!b.settings.done ? !!a.settings.done : a.runs.length !== b.runs.length ? a.runs.length > b.runs.length : (a.settings.planStart || '9') <= (b.settings.planStart || '9');

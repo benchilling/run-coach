@@ -33,6 +33,7 @@ node tests/engine-test.js    # training rules, over whole simulated seasons
 node tests/dates-test.js     # start dates, chosen days, time off
 node tests/coach-test.js     # no jumps in difficulty, for every kind of runner
 node tests/adapt-test.js     # paces and weeks follow the runner's own results, both ways
+node tests/finish-test.js    # missed long runs, early warning, skipped tests, strength
 node tests/sync-test.js      # what is read from and sent to intervals.icu
 node tests/files-test.js     # run files in and out
 node tests/record-test.js    # recording a run: locked screens, lost signal, crashes, a full phone
