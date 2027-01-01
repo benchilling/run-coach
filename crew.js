@@ -79,7 +79,7 @@
   const at = (c, uid) => `https://firestore.googleapis.com/v1/projects/${CFG.project}/databases/(default)/documents/crews/${c}/runners${uid ? '/' + encodeURIComponent(uid) : ''}`;
   async function send(me, c, p) { const id = await token(me), f = { name: { stringValue: name(p.name) }, done: { integerValue: String(whole(p.done)) }, total: { integerValue: String(whole(p.total)) } }; if (p.share != null) f.share = { integerValue: String(whole(p.share, 100)) }; if (photo(p.photo)) f.photo = { stringValue: p.photo }; 
     const put = f => { const o = json('PATCH', { fields: f }); o.headers.Authorization = 'Bearer ' + id; return ask(at(c, me.uid), o); };
-    // Saturdays and cheers, only from someone who said yes. Where the database does not know them yet, the plain line goes out instead.
+    // Saturdays and cheers, unless this runner turned them off. Where the database does not know them yet, the plain line goes out instead.
     const s = saturday(p); if (!s) { await put(f); return true; }
     try { await put({ ...f, sat: { stringValue: s.sat }, yon: { stringValue: s.yon }, yay: { arrayValue: { values: s.yay.map(x => ({ stringValue: x })) } } }); return true; } catch (e) { if (e.code !== 'no') throw e; await put(f); return false; } }
   // What others wrote is not trusted: only known fields with sensible values come in, and lines untouched for 60 days are left out.

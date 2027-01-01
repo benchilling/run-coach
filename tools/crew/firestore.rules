@@ -2,7 +2,7 @@ rules_version = '2';
 // The cousins' board and each runner's own backup. Paste this in the Firebase console: Firestore Database, Rules, Publish.
 // A crew is a 12 character code that only its members know. Nobody can list the crews.
 // Each phone can write only its own line, and only a name, a small photo, two counts and a percentage,
-// and for someone who said yes, the last Saturday they ran and whom they cheered for it.
+// and unless they turned it off, the last Saturday they ran and whom they cheered for it.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /crews/{code}/runners/{uid} {
