@@ -29,6 +29,9 @@ jobs:
       - run: node tests/adapt-test.js
       - run: node tests/finish-test.js
       - run: node tests/runners-test.js
+      - run: node tests/runners-test.js 6 0 full
+      - run: node tests/runners-test.js 6 0 5k
+      - run: node tests/distance-test.js
       - run: node tests/sync-test.js
       - run: node tests/files-test.js
       - run: node tests/record-test.js

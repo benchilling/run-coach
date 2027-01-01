@@ -19,7 +19,7 @@ function season(name, set, act = () => ({}), extra = 0) {
     if (w.type !== 'rest') {
       const r30 = st.runs.filter(r => C.diff(st.today, r.date) <= 30).map(r => r.km), l = Math.max(0, ...r30, C.diff(st.today, START) <= 30 ? s.longestKm || 0 : 0);
       if (w.type !== 'race' && l > 4) ok(w.km <= l * 1.1 + 0.4, `${name}: ${w.date} ${w.title} ${w.km.toFixed(1)} km after longest ${l.toFixed(1)}`);
-      ok(w.min <= 167 || w.type === 'race', name + ': too long ' + w.min);
+      ok(w.min <= C.distOf(s).max + 2 || w.type === 'race', name + ': too long ' + w.min);
       const hard = st.runs.filter(C.isKey).pop(); if (C.isKey(w) && hard) ok(C.diff(w.date, hard.date) >= 2, `${name}: hard after hard ${w.date}`);
       const a = act(i, st, 'run', w) || {};
       if (!a.skip) { const v = w.km * 1000 / (w.min * 60); st.runs.push({ id: 'r' + i, date: st.today, type: w.type, level: w.level, km: w.km, min: w.min, work: w.work, hr: C.catOf(w) === 'easy' ? 146 + Math.round(R() * 5) : 160, rpe: P.z[w.main]?.rpe ?? 3, done: C.S[w.type].kind === 'key' ? 100 : null, tread: true, ...(w.type === 'test' ? { testKm: w.work * 60 * P.f.lt2v * (w.work > 25 ? 1.045 : 1.065) / 1000 || w.work / 6.2, testMin: w.work, testHr: 172 } : {}), ...a }); }

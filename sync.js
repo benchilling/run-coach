@@ -69,7 +69,7 @@
     return (SOFT.includes(k) ? h || v : v || h) || FEEL[k] || 'Z3-Z4 HR';
   }
   // Cue words carry no digits, because the first number in a line is read as the duration.
-  const cue = b => ({ 'Warm-up': 'Warm up', 'Cool-down': 'Cool down', 'Slow jog': 'Jog', 'Walk or slow jog': 'Walk or jog', 'Walk back down': 'Walk down', Stride: 'Stride', Walk: 'Walk', Race: 'Race pace' })[b.label] || (/^Rep/.test(b.label) ? 'Rep' : /half marathon/i.test(b.label) ? 'Race effort' : b.z === 'recovery' ? 'Very easy' : b.z === 'easy' ? 'Easy' : 'Work');
+  const cue = b => ({ 'Warm-up': 'Warm up', 'Cool-down': 'Cool down', 'Slow jog': 'Jog', 'Walk or slow jog': 'Walk or jog', 'Walk back down': 'Walk down', Stride: 'Stride', Walk: 'Walk', Race: 'Race pace' })[b.label] || (/^Rep/.test(b.label) ? 'Rep' : /(marathon|race) effort/i.test(b.label) ? 'Race effort' : b.z === 'recovery' ? 'Very easy' : b.z === 'easy' ? 'Easy' : 'Work');
   function script(w, z, lthr) {
     const out = [], line = (b, min = b.min) => `- ${cue(b)} ${T(min)} ${aim(b.z, z, lthr)}`, B = w.blocks;
     for (let i = 0; i < B.length; i++) {

@@ -268,23 +268,24 @@
   };
 
   K.predict = {
-    title: 'Half marathon range', question: 'What could I run today?',
+    title: 'Finish time range', question: 'What could I run today?',
     build(S, E) {
-      const goal = pos((S.goal || {}).min) ? S.goal.min : null, cap = 'Finish time, faster is up', ref = goal && { v: goal, t: `Goal ${hm(goal)}` }, span = o => hm(o.lo) === hm(o.hi) ? hm(o.lo) : `${hm(o.lo)} to ${hm(o.hi)}`;
+      const brief_ = pos(S.raceKm) && S.raceKm < 17, rt = m => brief_ && m < 90 ? clock(m * 60) : hm(m);
+      const goal = pos((S.goal || {}).min) ? S.goal.min : null, cap = 'Finish time, faster is up', ref = goal && { v: goal, t: `Goal ${rt(goal)}` }, span = o => rt(o.lo) === rt(o.hi) ? rt(o.lo) : `${rt(o.lo)} to ${rt(o.hi)}`;
       const list = dated(S.pred, E).filter(o => pos(o.lo) && pos(o.hi)).map(o => ({ ...o, lo: Math.min(o.lo, o.hi), hi: Math.max(o.lo, o.hi) }));
       if (!list.length) return none('Needs a threshold pace first.', [{ cap }]);
       const same = (a, b) => span(a) === span(b), { x0, x1, R } = held(list, E, same), a = R[0], z = last(R);
-      const why = o => cap1(txt(o.why)), [lo, hi] = pad([...R.flatMap(o => [o.lo, o.hi]), ...(goal && !E.tile ? [goal] : [])], 12, 0.28);
+      const why = o => cap1(txt(o.why)), [lo, hi] = pad([...R.flatMap(o => [o.lo, o.hi]), ...(goal && !E.tile ? [goal] : [])], brief_ ? 4 : 12, 0.28);
       return {
-        finding: `Today points to ${span(z)}.${goal ? ` The goal is ${hm(goal)}.` : ''}` + (same(a, z) ? '' : ` ${cap1(ago(a.set, E.today))} it was ${span(a)}.`), brief: span(z), multi: true,
+        finding: `Today points to ${span(z)}.${goal ? ` The goal is ${rt(goal)}.` : ''}` + (same(a, z) ? '' : ` ${cap1(ago(a.set, E.today))} it was ${span(a)}.`), brief: span(z), multi: true,
         x: [x0, x1], def: R.length - 1, xl: dateLabels(x0, E, x1),
         plots: [{
-          cap, ref, lo, hi, flip: true, ticks: ticks(lo, hi, STEP.min), fmt: hm,
+          cap, ref, lo, hi, flip: true, ticks: ticks(lo, hi, STEP.min), fmt: rt,
           draw(g) {
             const x = g.X(x1), w = g.tile ? 1.5 : 2, edge = k => line(steps(R, g, k, x1), 'ink', w);
             const fill = (o, i) => box(g.X(o.n), g.Y(o.lo), (R[i + 1] ? g.X(R[i + 1].n) : x) - g.X(o.n) + 0.3, g.Y(o.hi) - g.Y(o.lo), 'band');
             return R.map(fill).join('') + edge('lo') + edge('hi') + (g.tile ? '' :
-              labels([{ at: [x, g.Y(z.lo) + 4], t: hm(z.lo), sides: 'up' }, { at: [x, g.Y(z.hi) - 4], t: hm(z.hi), sides: 'down' }], g));
+              labels([{ at: [x, g.Y(z.lo) + 4], t: rt(z.lo), sides: 'up' }, { at: [x, g.Y(z.hi) - 4], t: rt(z.hi), sides: 'down' }], g));
         } }],
         pts: R.map(o => ({ x: o.n, y: [o.lo, o.hi], a: span(o), b: join([wmd(o.set), why(o)], '. ') })),
         key: [['band', 'band', 'Likely range']], note: 'The fast end assumes your long runs get close to race distance.',

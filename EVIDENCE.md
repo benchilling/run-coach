@@ -242,6 +242,19 @@ One rule changed because of this search: six hours of sleep or less is now a war
 
 ---
 
+### Q10. Other race distances (added 2027-01-01, version 5.0)
+
+| Claim | Number | Source | Who | Strength |
+|---|---|---|---|---|
+| Marathon: a longest run under 25 km goes with slower finishes | +13.4 minutes (5.3 to 21.6) against 30 to 35 km; over 35 km -4.9 (-13.5 to 3.8), not clear | [Fokkema 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7496388) [FT] | 341 marathon finishers | Moderate, association |
+| Marathon: weekly distance goes with finish time | Under 40 km +6.3 minutes (0.2 to 12.5), over 65 km -14.1 (-22.5 to -5.7), against 40 to 65 km. No clear difference in injuries | Same study | Same | Moderate, association |
+| Marathon: a steady three week taper goes with faster finishes | 2.6%, or 5 min 32 s, against a minimal taper | [Smyth and Lawlor 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8506252) [FT] | 158,117 recreational marathoners | Moderate, association |
+| Race formulas are too fast for the marathon and fit up to the half | About 10 minutes too fast for the median runner, over 20 for a quarter | [Vickers 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509) [FT] | 2,303 recreational, 156 in the marathon check | Moderate |
+
+**What the app does.** Marathon: long runs build to at most 32 km or three hours, a big one every other week, the last four weeks out, then three lighter weeks. The goal is judged 8% slower than the equations, and the range runs from 4 to 16% slower. 5K and 10K: long runs to 12 to 15 km, fast reps in place of race pace reps, no more hard days or hard minutes than the half. 10 miles: between the 10K and the half.
+
+**Judgment, not evidence.** The three hour limit, the weekly distance for each race, the long run lengths for 5K, 10K and 10 miles, the exact menus, and the 1 to 3% added to equations for 10K and 10 miles. A runner whose easy pace is slower than about 12:00 a mile cannot reach 24 km in three hours, so their marathon plan ends in run-walk. No trial compared these plans, for any distance.
+
 ## 3. Recommended limits
 
 **Hard limits (block or reschedule)**

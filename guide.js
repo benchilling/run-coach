@@ -37,7 +37,7 @@
   const paceSay = (sec, u) => { const m = Math.floor(sec / 60), s = sec % 60; return `Aim for about ${num(m)} ${s === 0 ? 'minutes' : s < 10 ? 'oh ' + num(s) : num(s)} ${u === 'mi' ? 'a mile' : 'a kilometer'}.`; }, PACES = { mi: [270, 1020], km: [165, 640] };
 
   /* ---------- the session as steps ---------- */
-  const KIND = l => /^(Rep|Stride)/.test(l) ? 'rep' : /^Warm-up/.test(l) ? 'warm' : /^Cool-down/.test(l) ? 'cool' : /^(Walk|Slow jog)/.test(l) ? 'rec' : /test$|^Tempo|^Strong block|tune-up$|practice race$|^Half marathon effort/.test(l) ? 'block' : 'easy';
+  const KIND = l => /^(Rep|Stride)/.test(l) ? 'rep' : /^Warm-up/.test(l) ? 'warm' : /^Cool-down/.test(l) ? 'cool' : /^(Walk|Slow jog)/.test(l) ? 'rec' : /test$|^Tempo|^Strong block|tune-up$|practice race$|^(Half marathon|Marathon|Race) effort/.test(l) ? 'block' : 'easy';
   function steps(w) {
     const out = []; let t = 0; const add = (kind, name, sec, z) => { out.push({ kind, name, sec, z, t }); t += sec; };
     for (const b of w.blocks || []) {
@@ -53,7 +53,7 @@
   function script(w, o) {
     const S = steps(w), end = S.reduce((s, x) => s + x.sec, 0), hard = [], soft = [], turn = {}, len = ids => ids.reduce((s, x) => s + o.len(x) + 0.35, 0);
     const pick = id => { const n = takes(id); if (n < 2) return id; const i = turn[id] = (turn[id] ?? (o.seed || 0)) + 1; return `${id}~${i % n + 1}`; }, say = (t, ids, pri = 2, slack = 20) => { ids = ids.filter(x => x && (takes(x) || /^p\d/.test(x))).map(pick); if (ids.length) soft.push({ t, ids, pri, slack }); return ids; }, on = (t, id) => { const x = pick(id); hard.push({ t, ids: [x] }); return x; };
-    const R = S.filter(x => x.kind === 'rep'), N = R.length, rw = S.some(x => x.kind === 'rwr'), key = !['easy', 'recovery', 'long', 'strides'].includes(w.type), long = /^long/.test(w.type), first = say(rw ? 0.5 : 1.5, [rw ? 'in_rw' : 'in_' + w.type], 0, 0), lead = 2 + len(first);
+    const R = S.filter(x => x.kind === 'rep'), N = R.length, rw = S.some(x => x.kind === 'rwr'), key = !['easy', 'recovery', 'long', 'strides'].includes(w.type), long = /^long/.test(w.type), first = say(rw ? 0.5 : 1.5, [rw ? 'in_rw' : w.other && w.type === 'hm' ? 'in_sub' : 'in_' + w.type], 0, 0), lead = 2 + len(first);
     S.forEach((x, i) => {
       const T = x.t, E = T + x.sec, prev = S[i - 1], next = S[i + 1], n = R.indexOf(x) + 1;
       if (x.kind === 'rep' || x.kind === 'block' && w.type !== 'longhm') {
@@ -65,7 +65,7 @@
         if (x.sec >= 45) say(E - 10, ['ten'], 1, 1.5);
         if (next) { const r = n === N && N ? 'off_last' : x.kind === 'block' ? 'off_block' : next.kind !== 'rec' ? 'off_end' : /down/.test(next.name) ? 'off_down' : x.z === 'strides' || x.z === 'short' ? 'off_float' : `off_${next.z === 'recovery' ? 'jog' : 'walk'}_${next.sec}`; on(E, takes(r) ? r : 'off_end'); }
         if (N >= 4 && n === Math.floor(N / 2) + 1 && n < N) say(E + 9, ['past'], 1, 8);
-      } else if (x.kind === 'block') { say(T - 6, ['finish'], 0, 6); say(T + 45, ['f_hm'], 1, 20); say(T + x.sec / 2, ['half'], 1, 6); for (let q = T + 240; q < E - 120; q += 300) say(q, ['form'], 2, 30); say(E - 60, ['min1'], 1, 4); if (next) on(E, 'off_block'); }
+      } else if (x.kind === 'block') { say(T - 6, [w.other ? 'block' : 'finish'], 0, 6); say(T + 45, ['f_hm'], 1, 20); say(T + x.sec / 2, ['half'], 1, 6); for (let q = T + 240; q < E - 120; q += 300) say(q, ['form'], 2, 30); say(E - 60, ['min1'], 1, 4); if (next) on(E, 'off_block'); }
       else if (x.kind === 'warm') { if (x.sec >= 360) say(Math.max(T + x.sec * 0.5, lead + 20), ['warm_mid'], 2, 40); }
       else if (x.kind === 'cool') say(T + 9, ['cool'], 1, 20);
       else if (x.kind === 'rwr') { if (i) on(T, 'run'); } else if (x.kind === 'rww') on(T, 'walk');
