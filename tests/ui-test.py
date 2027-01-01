@@ -111,7 +111,7 @@ async def conn(p, dev=None):
 async def shot(p, n): await p.screenshot(path=f'{OUT}/{n}.png')
 async def main():
     async with async_playwright() as pw:
-        b = await pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+        b = await pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox', '--proxy-server=direct://', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'])   # a test can never reach the real leaderboard or backup
         # 1. A new runner: defaults offered, goal set, plan built, saved on the device, no write loop
         p = await page(b, 'closed'); await fit(p, 'start'); await shot(p, 'start'); check(await p.input_value('#s-goal') == '', 'no goal pushed on a new runner'); check(await p.input_value('#s-race') == '2027-10-03', 'race offered'); check(await p.input_value('#s-long') == '', 'no one else\'s numbers')
         await put(p, '#s-long', '2'); await p.wait_for_timeout(60); check(await p.input_value('#s-goal') == '', 'no goal below 3 miles'); await put(p, '#s-long', '6.2'); await p.wait_for_timeout(60); check(await p.input_value('#s-goal') == '9:00', 'goal offered to a regular runner'); await to(p, '#s-race'); await p.wait_for_timeout(500); check('leaves' in await p.inner_text('#leftline'), 'weeks left are shown')
@@ -246,8 +246,8 @@ async def main():
         # 11. Every connection explains itself, on the narrowest screen too, and a refused key keeps its box
         for size in ('iphone', 'small'):
             p = await page(b, size, days=40)
-            for dv in ('coros', 'apple', 'other', 'phone'):
-                await conn(p, dv); await fit(p, f'{size} connections {dv}'); t = await p.inner_text('#detail'); check(('Three steps' in t) == (dv != 'phone') and ('Companion' in t) == (dv == 'apple'), f'{dv} steps')
+            for dv in ('coros', 'apple', 'fitbit', 'other', 'phone'):
+                await conn(p, dv); await fit(p, f'{size} connections {dv}'); t = await p.inner_text('#detail'); check(('Three steps' in t) == (dv != 'phone') and ('Companion' in t) == (dv in ('apple', 'fitbit')), f'{dv} steps')
                 for k in ('strava', 'health', 'garmin', 'fitbit', 'files'): await p.click(f'[data-row={k}]'); await p.wait_for_timeout(40); await fit(p, f'{size} {dv} {k}'); check(len(await p.inner_text('#detail .ans')) > 60, f'{k} explains itself')
                 await p.click('#detail .x')
         await conn(p, 'coros'); p.icu.mode = 'badkey'; await p.fill('#k-key', 'testkey1234567890'); await p.click('#keyf button'); await p.wait_for_timeout(700); t = await p.inner_text('#detail'); check('did not accept that key' in t and 'COROS connected' not in t and await p.query_selector('#k-key'), 'a refused key is not called connected')
@@ -333,4 +333,4 @@ async def main():
             await p.click('nav [data-t=plan]'); await p.click('.lead'); await p.click('[data-a=uncrew]'); await p.click('#yes'); await p.wait_for_timeout(700); check(set(F.crews['ABCDEFGHJKLM']) == {'a', 'b', 'c'} and await p.locator('.board li').count() == 1, f'leaving deletes the line {list(F.crews["ABCDEFGHJKLM"])}'); await p.fill('#me-name', 'Benj'); await p.click('[data-a=newcrew]'); await p.wait_for_timeout(700); c = await p.evaluate("JSON.parse(localStorage.getItem('run-coach-crew')).code"); check(re.match('^[A-HJ-NP-Z2-9]{12}$', c or '') and [f['name']['stringValue'] for f in F.crews[c].values()] == ['Benj'] and 'Nobody else' in await p.inner_text('#detail'), f'a new crew, with the name just typed {c}'); check(not p.errs, f'{size} crew errors {p.errs[:2]}')
         await b.close()
     print(f'{len(fails)} problems'); sys.exit(1 if fails else 0)
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())

@@ -38,6 +38,7 @@ jobs:
       - run: node tests/guide-test.js
       - run: pip install playwright
       - run: python3 tests/keep-test.py shots
+      - run: python3 tests/links-test.py shots
       - run: python3 tests/ui-test.py shots
       - if: failure()
         uses: actions/upload-artifact@v4

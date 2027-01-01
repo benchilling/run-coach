@@ -43,6 +43,7 @@ node tests/crew-test.js      # stages, the leaderboard, and what may be shared
 node tests/vault-test.js     # two copies of the training become one without losing a run
 node tests/guide-test.js     # guided runs: every call at its second, no two lines at once
 python3 tests/keep-test.py   # progress is never lost: updates over real saved data, a new phone, two phones
+python3 tests/links-test.py  # runs from COROS, Apple Watch and Fitbit Air, against a pretend intervals.icu
 python3 tests/ui-test.py     # every screen, needs Playwright and Chrome
 ```
 

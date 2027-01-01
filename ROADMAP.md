@@ -7,7 +7,7 @@ Written December 30, 2026. This file decides what gets built and what does not. 
 | Item | State |
 |---|---|
 | 1. A plan that fits your dates | In 3.1. Long runs default to Saturday, the group's run club day. Older plans are asked once |
-| 2. Connections screen | In 3.1. Nobody has tried it with a real Apple Watch yet |
+| 2. Connections screen | In 3.1. Nobody has tried it with a real Apple Watch or Fitbit Air yet |
 | 3. Run files, Strava both ways, route | In 3.1. Also added: streets behind a route after a tap, and routes for runs that come from a watch |
 | 4. First-week fixes | In 3.1. The goal fills in 9:00 only once the longest run is 3 miles or more |
 | 5. Record a run with the phone | In 3.2 as a trial, and labelled that way in the app. It still needs outdoor checks on a real iPhone: a two mile run next to a watch, one with a locked screen, and one with music and spoken steps. Drop the trial note only after those |

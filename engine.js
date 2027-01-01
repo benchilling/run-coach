@@ -1,7 +1,7 @@
 // Coaching engine: pure functions, no page access. Spec: research/training.md
 // Units inside: speed m/s, distance km, time minutes, heart rate bpm, dates local YYYY-MM-DD.
 (function (root) {
-  const VERSION = '4.7', DAY = 864e5, KM_MI = 1.609344, HALF = 21.0975;
+  const VERSION = '4.8', DAY = 864e5, KM_MI = 1.609344, HALF = 21.0975;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const sum = a => a.reduce((s, x) => s + x, 0), mean = a => sum(a) / a.length;
   const median = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
@@ -796,8 +796,11 @@
     const rn = state.days.filter(d => d.src === c.s.recoverySrc && d.rhr > 0 && diff(c.today, d.date) <= 28 && d.date < c.today).map(d => d.rhr); out.rhrNormal = rn.length >= 5 ? median(rn) : null; out.rhrFlag = out.rhrNormal ? out.rhrNormal + 5 : null; out.sleepFlag = 6; out.race = P.race; out.goal = P.goal ? { min: P.goal.min, need: P.goal.need } : null; return out;
   }
 
-  // Same run recorded by both devices: same date, similar duration and distance.
-  const sameRun = (a, b) => a.date === b.date && Math.abs(a.min - b.min) <= Math.max(4, a.min * 0.12) && (!!(a.est || b.est) || Math.abs(a.km - b.km) <= Math.max(0.6, a.km * (a.tread || b.tread ? 0.35 : 0.18)));
+  // The same run from two sources. Two recordings with a start time are one run when they cover the same minutes, whatever each device says the distance was.
+  // Without both start times it takes the same date, a similar duration and a similar distance.
+  const clock0 = r => (r.rid || r.t0) && /^\d\d:\d\d$/.test(r.at || '') ? r.at.slice(0, 2) * 60 + +r.at.slice(3) : null;
+  const sameRun = (a, b) => { const x = clock0(a), y = clock0(b); return a.date === b.date && x != null && y != null ? Math.min(x + a.min, y + b.min) - Math.max(x, y) >= Math.min(a.min, b.min) / 2 : alike(a, b); };
+  const alike = (a, b) => a.date === b.date && Math.abs(a.min - b.min) <= Math.max(4, a.min * 0.12) && (!!(a.est || b.est) || Math.abs(a.km - b.km) <= Math.max(0.6, a.km * (a.tread || b.tread ? 0.35 : 0.18)));
   // What kind of run was this? The session planned that day wins if the length fits.
   function guessType(run, P, planned) {
     const v = runV(run), n = (run.name || '').toLowerCase(), f = P.f;
