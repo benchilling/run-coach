@@ -37,6 +37,7 @@ For every training change, name the study or reason in the commit message and ad
 - Saved data lives in `localStorage` under `run-coach-v1`, the key under `run-coach-key`. Old saved data must open in every new version: `tests/saved/` holds what published versions stored, and `tests/keep-test.py` opens all of it and runs a real update. Add a file there whenever a version stores something new, and never edit an old one.
 - `run-coach-v1-prev` is the training exactly as it was before the last update, set aside by the first start of a new version, and `run-coach-version` the version that last ran. Restore in Setup can put it back.
 - The online backup (owner's yes, 2026-12-31): only for a runner who signs in with an email and a password. `run-coach-safe` holds the sign-in, never the password. It sends the training, name, photo and crew identity to `vaults/{uid}/copies` in the owner's Firebase project, and never the intervals.icu key. One copy a weekday and one a month. When another phone was there first, both are joined, and nothing that is only on one of them is dropped. A copy that cannot be read is never overwritten by this phone in that sync. Always say plainly that the owner of the project could open it.
+- The first visit (owner's ask, 2026-12-31): in Safari on an iPhone the Home Screen guide comes before anything else, because the two never share saved data, and the backup is offered in the app that will be used. Both can be skipped, and the backup must always say it is optional and who could open it. `run-coach-hello` holds only which step was passed. The guide never covers a phone that has a plan. Its arrow depends on where Safari keeps Share (`shareSpot` in `app.js`): check it with every new iOS.
 - Run types are saved by id: `easy, strides, recovery, long, longhm, sub, threshold, tempo, hm, hills, short, vo2, sharp, test, tuneup, race`. Never rename them.
 - Also saved in settings: `startOn`, `days`, `off`, `longDay`, `club`, `dev`, `hrvKind`, `tiles`, `wb`, `idle`, `connLater`, `wx`, `far`. In a run: `map` and `t0` (route), `est` (distance was estimated). All of them survive a backup.
 - `run-coach-rec` and `run-coach-rec-0`, `-1` and so on hold a recording that is not finished. They go only after the run is safely in the history or the runner deletes it.
@@ -69,7 +70,7 @@ For every training change, name the study or reason in the commit message and ad
 | https://open-meteo.com/en/terms | The free weather service changes its rules, limits or credit |
 | https://developers.google.com/health/release-notes | A free way for a web app to read Fitbit data appears |
 | https://firebase.google.com/pricing | The free plan stops covering Firestore, anonymous sign-in, or sign-in with an email and its reset mails |
-| https://webkit.org/blog/ | Safari changes Home Screen apps, storage or screen sizes |
+| https://webkit.org/blog/ | Safari changes Home Screen apps, storage, screen sizes, or where Share and Add to Home Screen are |
 | https://www.runrocknroll.com/events/san-jose | The race date changes. It is offered to new runners in `RACE` in `app.js` |
 
 intervals.icu calls in use, all under `/api/v1`: `athlete/0/activities`, `athlete/0/wellness`, `athlete/0/sport-settings`, `activity/{id}/intervals`, `activity/{id}/streams.json`, `athlete/0/events`, `athlete/0/events/bulk?upsert=true`, `DELETE athlete/0/events/{id}`.

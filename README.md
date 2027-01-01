@@ -20,7 +20,7 @@ A free half marathon coach for the phone. It plans each day from finished runs, 
 
 ## Install it on a phone
 
-- **iPhone:** open the address in Safari, tap Share, then Add to Home Screen. Open it from the new icon before entering anything.
+- **iPhone:** open the address in Safari and follow the arrow: Share, then Add to Home Screen. Open it from the new icon before entering anything.
 - **Android:** open the address in Chrome and choose Install app.
 
 ## Work on it
