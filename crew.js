@@ -57,6 +57,12 @@
   const whole = (v, max = 500) => Math.max(0, Math.min(max, Math.round(+v) || 0));
 
   /* ---------- the shared place ---------- */
+  // sat: the last Saturday this runner ran. yay: who they cheered for the Saturday in yon. Nothing else about the run.
+  const SAT = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && C.at(d).getDay() === 6 ? d : '', idOf = x => String(x ?? '').replace(/[^\w-]/g, '').slice(0, 60);
+  const saturday = p => p && p.sat !== undefined ? { sat: SAT(p.sat), yon: SAT(p.yon), yay: [...new Set((Array.isArray(p.yay) ? p.yay : []).map(idOf).filter(Boolean))].slice(0, 30) } : null;
+  const lastSat = d => C.addDays(d, -((C.at(d).getDay() + 1) % 7));
+  // Who ran on that Saturday, this phone's runner first, and who cheered them. rows: the board, each with sat, yon and yay. Someone who did not run is never mentioned.
+  function together(rows, day) { const ran = rows.filter(r => r.sat === day), by = r => rows.filter(x => x.id && x.id !== r.id && x.yon === day && (x.yay || []).includes(r.id)).map(x => x.name); return ran.map(r => ({ ...r, by: by(r) })).sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || (a.name < b.name ? -1 : 1)); }
   const E = c => Object.assign(Error(c), { code: c });
   async function ask(url, o = {}) {
     let r; const stop = new AbortController(), t = setTimeout(() => stop.abort(), 15000); try { r = await fetch(url, { ...o, signal: stop.signal, credentials: 'omit' }); const x = await r.json().catch(() => ({})); if (r.ok) return x; throw E(r.status === 429 ? 'busy' : r.status === 401 || r.status === 403 ? 'no' : r.status === 404 ? 'gone' : /TOKEN|USER_/.test(x?.error?.message || '') ? 'id' : 'odd'); } catch (e) { throw e.code && typeof e.code === 'string' ? e : E('offline'); } finally { clearTimeout(t); }
@@ -71,14 +77,18 @@
     me.refresh = x.refresh_token || me.refresh; pass = { uid: me.uid, id: x.id_token, t: Date.now() + (+x.expires_in || 3600) * 900 }; return pass.id;
   }
   const at = (c, uid) => `https://firestore.googleapis.com/v1/projects/${CFG.project}/databases/(default)/documents/crews/${c}/runners${uid ? '/' + encodeURIComponent(uid) : ''}`;
-  async function send(me, c, p) { const id = await token(me), f = { name: { stringValue: name(p.name) }, done: { integerValue: String(whole(p.done)) }, total: { integerValue: String(whole(p.total)) } }; if (p.share != null) f.share = { integerValue: String(whole(p.share, 100)) }; if (photo(p.photo)) f.photo = { stringValue: p.photo }; const o = json('PATCH', { fields: f }); o.headers.Authorization = 'Bearer ' + id; await ask(at(c, me.uid), o); }
+  async function send(me, c, p) { const id = await token(me), f = { name: { stringValue: name(p.name) }, done: { integerValue: String(whole(p.done)) }, total: { integerValue: String(whole(p.total)) } }; if (p.share != null) f.share = { integerValue: String(whole(p.share, 100)) }; if (photo(p.photo)) f.photo = { stringValue: p.photo }; 
+    const put = f => { const o = json('PATCH', { fields: f }); o.headers.Authorization = 'Bearer ' + id; return ask(at(c, me.uid), o); };
+    // Saturdays and cheers, only from someone who said yes. Where the database does not know them yet, the plain line goes out instead.
+    const s = saturday(p); if (!s) { await put(f); return true; }
+    try { await put({ ...f, sat: { stringValue: s.sat }, yon: { stringValue: s.yon }, yay: { arrayValue: { values: s.yay.map(x => ({ stringValue: x })) } } }); return true; } catch (e) { if (e.code !== 'no') throw e; await put(f); return false; } }
   // What others wrote is not trusted: only known fields with sensible values come in, and lines untouched for 60 days are left out.
   async function list(me, c) {
     const id = await token(me), x = await ask(at(c) + '?pageSize=60', { headers: { Authorization: 'Bearer ' + id } });
-    return (Array.isArray(x.documents) ? x.documents : []).map(d => { const f = d.fields || {}; return { id: String(d.name || '').split('/').pop().replace(/[^\w-]/g, '').slice(0, 60), name: name(f.name?.stringValue), photo: photo(f.photo?.stringValue), done: whole(f.done?.integerValue), total: whole(f.total?.integerValue), share: f.share?.integerValue == null ? null : whole(f.share.integerValue, 100), t: Date.parse(d.updateTime) || 0 }; }).filter(r => r.id && r.name && Date.now() - r.t < 60 * 864e5);
+    return (Array.isArray(x.documents) ? x.documents : []).map(d => { const f = d.fields || {}; return { id: String(d.name || '').split('/').pop().replace(/[^\w-]/g, '').slice(0, 60), name: name(f.name?.stringValue), photo: photo(f.photo?.stringValue), done: whole(f.done?.integerValue), total: whole(f.total?.integerValue), share: f.share?.integerValue == null ? null : whole(f.share.integerValue, 100), ...saturday({ sat: f.sat?.stringValue ?? '', yon: f.yon?.stringValue, yay: f.yay?.arrayValue?.values?.map?.(v => v?.stringValue) }), t: Date.parse(d.updateTime) || 0 }; }).filter(r => r.id && r.name && Date.now() - r.t < 60 * 864e5);
   }
   async function drop(me, c) { const id = await token(me); await ask(at(c, me.uid), { method: 'DELETE', headers: { Authorization: 'Bearer ' + id } }); }
 
-  root.Crew = { CFG, LEAST, get on() { return !!(CFG.project && CFG.key); }, stages, rank, name, photo, code, newCode, show, send, list, drop, MAX };
+  root.Crew = { CFG, LEAST, get on() { return !!(CFG.project && CFG.key); }, stages, rank, name, photo, code, newCode, show, lastSat, together, send, list, drop, MAX };
   if (typeof module !== 'undefined') module.exports = root.Crew;
 })(typeof window !== 'undefined' ? window : globalThis);

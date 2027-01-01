@@ -1,17 +1,21 @@
 rules_version = '2';
 // The cousins' board and each runner's own backup. Paste this in the Firebase console: Firestore Database, Rules, Publish.
 // A crew is a 12 character code that only its members know. Nobody can list the crews.
-// Each phone can write only its own line, and only a name, a small photo, two counts and a percentage.
+// Each phone can write only its own line, and only a name, a small photo, two counts and a percentage,
+// and for someone who said yes, the last Saturday they ran and whom they cheered for it.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /crews/{code}/runners/{uid} {
       function crew() { return request.auth != null && code.matches('^[A-HJ-NP-Z2-9]{12}$'); }
       function fine(d) {
-        return d.keys().hasOnly(['name', 'photo', 'done', 'total', 'share']) && d.keys().hasAll(['name', 'done', 'total'])
+        return d.keys().hasOnly(['name', 'photo', 'done', 'total', 'share', 'sat', 'yon', 'yay']) && d.keys().hasAll(['name', 'done', 'total'])
           && d.name is string && d.name.size() > 0 && d.name.size() <= 24
           && d.done is int && d.done >= 0 && d.done <= 500
           && d.total is int && d.total >= 0 && d.total <= 500
           && (!('share' in d) || d.share is int && d.share >= 0 && d.share <= 100)
+          && (!('sat' in d) || d.sat is string && d.sat.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$'))
+          && (!('yon' in d) || d.yon is string && d.yon.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$'))
+          && (!('yay' in d) || d.yay is list && d.yay.size() <= 30 && d.yay.join('').size() <= 1800)
           && (!('photo' in d) || d.photo is string && d.photo.size() <= 40000 && d.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'));
       }
       allow read: if crew();

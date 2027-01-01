@@ -167,6 +167,13 @@
     <g transform="translate(166 150)"><g class="climb">${bird(o.tone || 0, o.crest || 0, 'run', 'width="106" height="114"', o.fit)}</g></g></svg>`;
   }
 
+  /* ---------- Saturday, together ---------- */
+  // Everyone who ran, standing on one hill by the sea with their face above them. rows: [{face, name, n}]. Nobody is missing from it by name.
+  function club(rows) {
+    const c = i => `var(--w${i})`, n = rows.length, per = Math.min(n, 4), back = rows.slice(4, 8), one = (r, i, k, y, w) => { const side = w < 60 ? 25 : 14, x = k === 1 ? 50 : side + i * (100 - 2 * side) / (k - 1); return `<div class="pal" style="left:${n1(x)}%;top:${y + (i % 2) * 8}px;width:${w}px">${face(r.face, Math.round(w * 0.56))}${bird(r.tone, i, 'stand', i % 2 ? 'style="transform:scaleX(-1)"' : '')}</div>`; };
+    return `<svg class="land" viewBox="0 0 390 300" preserveAspectRatio="none" aria-hidden="true"><circle cx="196" cy="150" r="200" fill="${c(1)}"/><circle cx="196" cy="150" r="130" fill="${c(2)}"/><circle cx="196" cy="150" r="58" fill="${c(3)}"/><path d="M0 170H390V300H0Z" fill="#2E97A5"/><path d="M24 188H84M140 200H196M262 186H330M300 206H352" stroke="#8FDADB" stroke-width="4" stroke-linecap="round"/><path d="M0 226C80 196 150 204 220 212S340 200 390 214V420H0Z" fill="${c(6)}"/><path d="M0 268C90 250 190 262 260 256S350 248 390 258V420H0Z" fill="${c(7)}"/></svg>${back.map((r, i) => one(r, i, back.length, 80, 54)).join('')}${rows.slice(0, 4).map((r, i) => one(r, i, per, 138, 74)).join('')}`;
+  }
+
   /* ---------- the covey ---------- */
   // Newest birds in front. Rows get smaller up the hill. birds: [{n, label, attr}], oldest first.
   function covey(birds) {
@@ -176,6 +183,6 @@
   }
 
   if (root.document) { const s = document.createElement('style'); s.textContent = Object.entries(PAL).map(([w, [a, b]]) => `.w-${w}{${a.map((x, i) => `--w${i}:light-dark(${x},${b[i]})`).join(';')}}`).join(''); document.head.append(s); }
-  root.World = { PAL, bird, egg, shapeOf, shapeRun, ground, draw, fill, paint, scene, road, trail, face, drawRoad, covey, crest, LOOK };
+  root.World = { PAL, bird, egg, shapeOf, shapeRun, ground, draw, fill, paint, scene, road, trail, face, drawRoad, covey, crest, club, LOOK };
   if (typeof module !== 'undefined') module.exports = root.World;
 })(typeof window !== 'undefined' ? window : globalThis);
