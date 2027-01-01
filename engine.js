@@ -1,7 +1,7 @@
 // Coaching engine: pure functions, no page access. Spec: research/training.md
 // Units inside: speed m/s, distance km, time minutes, heart rate bpm, dates local YYYY-MM-DD.
 (function (root) {
-  const VERSION = '4.5', DAY = 864e5, KM_MI = 1.609344, HALF = 21.0975;
+  const VERSION = '4.6', DAY = 864e5, KM_MI = 1.609344, HALF = 21.0975;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const sum = a => a.reduce((s, x) => s + x, 0), mean = a => sum(a) / a.length;
   const median = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
@@ -168,10 +168,12 @@
     const h = q.length >> 1, e = a => mean(a.map(x => x[1] / x[2])); return Math.round((1 - e(q.slice(h)) / e(q.slice(0, h))) * 1000) / 10;
   }
   // Rep laps: match recorded laps to the planned rep length.
+  // How much slower the same effort is in the heat, from how warm it feels in Celsius: half a percent a degree above 16, and 8% at most. Under 21 it is too small to mention. Advice and judging only, it never changes the plan.
+  const heat = c => c >= 21 ? Math.min(0.08, (c - 16) * 0.005) : 0;
   function reps(r, f) {
     const d = S[r.type], lv = d?.levels?.[(r.level || 1) - 1]; if (!Array.isArray(lv) || !r.laps?.length) return null;
     const [n, on] = lv, L = r.laps.map(l => ({ ...l, v: l.v || l.km * 1000 / (l.min * 60) }));
-    const hit = L.filter(l => l.min > on * 0.75 && l.min < on * 1.3 && (!f.lt2v || l.v > f.lt2v * 0.86));
+    const hit = L.filter(l => l.min > on * 0.75 && l.min < on * 1.3 && (!f.lt2v || l.v > f.lt2v * 0.86 * (1 - heat(r.temp || 0))));
     if (!hit.length) return null; const w = hit.slice(0, n);
     return { n, got: w.length, done: Math.round(w.length / n * 100), fade: w.length > 1 ? Math.round((1 - w[w.length - 1].v / w[0].v) * 1000) / 10 : 0, laps: w };
   }
@@ -818,6 +820,6 @@
     return out;
   }
 
-  root.Coach = { VERSION, news, makeupFor, ideaFor, KM_MI, HALF, Z, S, PHASE, iso, at, addDays, diff, vdot, raceTime, thresholdFromEffort, vdotFromThreshold, goalNeed, thresholdLog, fitness, zones, readiness, band, plan, review, verdict, target, drift, reps, moveOptions, distribution, series, sameRun, guessType, restingHr, isKey, isLong, isTest, catOf, weekStart, mean, median, sd, clamp };
+  root.Coach = { heat, VERSION, news, makeupFor, ideaFor, KM_MI, HALF, Z, S, PHASE, iso, at, addDays, diff, vdot, raceTime, thresholdFromEffort, vdotFromThreshold, goalNeed, thresholdLog, fitness, zones, readiness, band, plan, review, verdict, target, drift, reps, moveOptions, distribution, series, sameRun, guessType, restingHr, isKey, isLong, isTest, catOf, weekStart, mean, median, sd, clamp };
   if (typeof module !== 'undefined') module.exports = root.Coach;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -226,6 +226,15 @@ If the break was for injury or illness, symptoms and clinician advice replace th
 
 One rule changed because of this search: six hours of sleep or less is now a warning sign. Before, the limit was 5.5 hours. Under 5.5 hours still moves a hard session.
 
+### Q9. Heat (added 2027-01-01, version 4.6)
+
+| Claim | Numbers | Source | Who | Strength |
+|---|---|---|---|---|
+| Endurance running slows outside cool conditions | Best at 10 to 17.5 °C air temperature. 0.3 to 0.4% slower for each degree of wet bulb globe temperature beyond that | [Mantzios 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8677617) [FT] | 1258 races, 7867 mostly elite athletes | Moderate. Observational |
+| Slower marathon runners lose more to heat than fast ones | Runners placed 25th to 300th slowed more than the winners as it got warmer | [Ely 2007](https://experts.umn.edu/en/publications/impact-of-weather-on-marathon-running-performance/) [A] | Seven marathons over many years | Moderate. Observational |
+
+**What the app does (judgment).** From how warm it feels at the best hour, it shows a second pace: half a percent slower for each degree Celsius above 16, 8% at most, and nothing under 21. The rate is a little above the elite figure because slower runners lose more. "Feels like" is not wet bulb globe temperature, so this is a rough guide. The target and the plan do not change, and a session in the heat is judged more gently.
+
 ---
 
 ## 3. Recommended limits
