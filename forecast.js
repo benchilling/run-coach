@@ -14,7 +14,7 @@
     // What a run really was: its whole pace, or the pace of the reps when it was a hard session with laps.
     function fact(r) {
       if (facts.has(r)) return facts.get(r); const k = kind(r.type); let o = null;
-      if (k === 'hard') { const f = fit(r.date), p = C.reps(r, f), L = p?.laps || [], z = f.z[S[r.type].main]?.v, t = L.reduce((a, l) => a + l.min, 0); if (z && L.length >= Math.min(2, p.n)) { const v = L.reduce((a, l) => a + l.v * l.min, 0) / t, h = L.filter(l => l.hr); o = { k, v, hr: h.length ? mean(h.map(l => l.hr)) : null, ratio: v / (1 - warm(r)) / mean(z) }; } }
+      if (k === 'hard') { const f = fit(r.date), p = C.reps(r, f), L = p?.laps || [], z = f.z[S[r.type].main]?.v, t = L.reduce((a, l) => a + l.min, 0); if (z && L.length && L.length >= Math.min(2, p.n)) { const v = L.reduce((a, l) => a + l.v * l.min, 0) / t, h = L.filter(l => l.hr); o = { k, v, hr: h.length ? mean(h.map(l => l.hr)) : null, ratio: v / (1 - warm(r)) / mean(z) }; } }
       else if (k && r.km >= 1.5) o = { k, v: runV(r), hr: r.hr || null };
       if (o && !(o.v > 0.8 && o.v < 7)) o = null; if (o) Object.assign(o, { run: r, cool: o.v / (1 - warm(r)) }); facts.set(r, o); return o;
     }

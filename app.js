@@ -633,7 +633,7 @@ function vMonths() {
 }
 /* ---------- the forecast ---------- */
 // What the next runs will probably look like, the race range as of today, and how earlier forecasts did. It reads, and never changes the plan.
-let FR, FRof; const fcast = () => { calc(); if (FRof !== P) { FRof = P; FR = Forecast.reader({ ...st, today: today() }); } return FR; };
+let FR, FRof; const fcast = () => { calc(); if (FRof !== P) { FRof = P; try { FR = Forecast.reader({ ...st, today: today() }); } catch (e) { note(e); FR = { next: () => null, log: [] }; } } return FR; };   // a fault here must never take the page with it
 const fcRun = w => { if (w.done || w.past || w.type === 'rest') return null; const g = fcast().next(w.date, w.type, wxBest(w)?.f); return g && !(g.k !== 'hard' && g.n < 3 && w.blocks?.some(b => b.z === 'walk')) ? { ...g, w } : null; };   // a first walk and run session has nothing to be compared with
 const fcNext = n => { const o = []; for (const w of calc().week) { const g = o.length < n && fcRun(w); if (g) o.push(g); } return o; };
 const FCN = { easy: 'easy run', long: 'long run', recovery: 'very easy run', hard: 'hard session' }, fcPace = g => `${paceN(g.hi)} to ${paceN(g.lo)}`, fcA = () => mi() ? 'a mile' : 'a km';
