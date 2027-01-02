@@ -1,0 +1,35 @@
+// Run: node tests/forecast-test.js [how many]   Made-up runners whose days are noisy in a known way. Each run is hidden, forecast from the runs before it, and compared.
+// This proves the sums and that the ranges are honest about such noise. It does not show how steady real people are.
+const C = require('../engine.js'), F = require('../forecast.js'), assert = require('assert'); let n = 0; const ok = (c, m) => { n++; assert(c, m); };
+const START = '2027-01-02', N = +process.argv[2] || 60, all = []; let bias = [];
+function runner(k, days = 150) {
+  let q = 77 + k * 7919; const R = () => (q = (q * 16807) % 2147483647) / 2147483647, g = s => { const u = Math.sqrt(-2 * Math.log(R() || 1e-9)) * Math.cos(2 * Math.PI * R()); return u * s; }; for (let i = 0; i < 5; i++) R();
+  const five = 19 + R() * 20, v0 = C.thresholdFromEffort(5, five), own = 0.66 + R() * 0.18, day = 0.01 + R() * 0.035, gain = R() * 0.1, tread = R() < 0.3, st = { today: C.addDays(START, days), runs: [], days: [], checks: [], settings: { raceDate: '2027-10-03', planStart: START, longDay: 6, runs: 4, effortKm: 5, effortMin: five, effortDate: START, hrmax: 188, sex: 'x', tread } };
+  for (let i = 1; i < days; i++) {
+    const d = C.addDays(START, i), w = i % 7, type = w === 0 ? 'long' : w === 2 || w === 5 ? 'easy' : w === 3 ? 'threshold' : null; if (!type || R() < 0.1) continue; const lt = v0 * (1 + gain * i / days), temp = tread ? null : 12 + 14 * i / days + g(4), h = temp == null ? 0 : C.heat(temp);
+    if (type === 'threshold') { const laps = [0, 1, 2].map(() => { const v = lt * 0.985 * (1 + g(0.012)) * (1 - h); return { km: v * 360 / 1000, min: 6, hr: 168 }; }); st.runs.push({ id: 'r' + i, date: d, type, level: 1, km: 8, min: 8000 / (lt * 0.85) / 60, hr: 155, laps, tread, ...(temp == null ? {} : { temp }), src: 'watch' }); continue; }
+    const v = lt * own * (type === 'long' ? 0.98 : 1) * (1 + g(day)) * (1 - h), km = type === 'long' ? 12 + i / 20 : 6; st.runs.push({ id: 'r' + i, date: d, type, level: 1, km, min: km * 1000 / v / 60, hr: Math.round(142 + g(3)), tread, ...(temp == null ? {} : { temp }), src: 'watch' });
+  }
+  return { st, day };
+}
+let hit = 0, tot = 0, last = 0, mine = 0, kinds = {}, steady = [], jumpy = [];
+for (let k = 0; k < N; k++) {
+  const { st, day } = runner(k), x = F.reader(st); ok(x.log.length === 40, 'forty runs are compared, ' + x.log.length); const h = x.log.filter(l => l.hit).length; hit += h; tot += x.log.length; ok(h >= 24, `runner ${k}: ${h} of 40 in the range`);
+  for (const l of x.log) { const q = kinds[l.k] ||= [0, 0]; q[0] += l.hit; q[1]++; ok(l.lo < l.v && l.v < l.hi && l.half >= 0.0149 && l.half < 0.16, 'a sensible range ' + l.half); bias.push(l.off); if (l.k === 'hard') continue; const p = st.runs.filter(r => r.type === l.run.type && r.date < l.run.date).pop(); mine += Math.abs(l.off); last += Math.abs(l.real / (p.km * 1000 / p.min / 60) - 1); }
+  const w = C.mean(x.log.slice(-10).filter(l => l.k !== 'hard').map(l => l.half)); (day < 0.018 ? steady : day > 0.035 ? jumpy : []).push(w); const t = x.next(C.addDays(st.today, 1), 'easy', 15); ok(t && t.v > 1 && t.steps.length, 'there is a next run');
+  // What comes later must not change an earlier forecast: a hidden future gives the same numbers.
+  if (k < 8) { const cut = x.log[25].run.date, y = F.reader({ ...st, today: cut, runs: st.runs.filter(r => r.date <= cut) }), a = x.log[25], b = y.log.find(l => l.run.date === cut); ok(Math.abs(a.v - b.v) < 1e-9, 'no peeking ahead'); }
+}
+const share = hit / tot; ok(share > 0.72 && share < 0.9, 'about eight in ten land in the range: ' + share.toFixed(3)); for (const k in kinds) ok(kinds[k][0] / kinds[k][1] > 0.68, k + ' ' + kinds[k]);
+ok(Math.abs(C.mean(bias)) < 0.008, 'not too fast or too slow on the whole ' + C.mean(bias)); ok(mine < last * 0.9, 'better than assuming the last run again'); ok(C.mean(steady) < C.mean(jumpy) * 0.75, 'steady runners get narrower ranges');
+// Single cases
+const E = (i, o) => ({ id: 'e' + i, date: C.addDays('2027-06-11', -i), type: 'easy', level: 1, km: 6, min: 40, hr: 145, src: 'watch', ...o }), base = (runs, s = {}) => ({ today: '2027-06-11', runs, days: [], checks: [], settings: { raceDate: '2027-10-03', planStart: '2027-01-02', longDay: 6, runs: 4, sex: 'x', tread: false, ...s } });
+{ const x = F.reader(base([])); ok(x.next('2027-06-12', 'easy') === null && !x.log.length, 'nothing known, nothing claimed'); }
+{ const x = F.reader(base([], { effortKm: 10, effortMin: 56, effortDate: '2027-06-01' })).next('2027-06-12', 'easy', 15); ok(x.learn && x.n === 0 && x.steps[0].id === 'plan' && x.hr === null, 'a hard effort alone gives a wide first range'); ok(F.reader(base([], { effortKm: 10, effortMin: 56, effortDate: '2027-06-01' })).next('2027-06-12', 'threshold').hr === null, 'no heart rate is made up'); }
+const ten = [2, 4, 7, 9, 11, 14, 16, 18, 21, 23].map(i => E(i)), r10 = F.reader(base(ten));
+{ const c = r10.next('2027-06-12', 'easy', 15), h = r10.next('2027-06-12', 'easy', 28); ok(!c.learn && c.n === 8 && c.hr === 145 && Math.abs(c.v - 2.5) < 1e-6, 'same runs, same pace'); ok(Math.abs(h.v / c.v - (1 - C.heat(28))) < 1e-9, 'heat slows it'); ok(r10.next('2027-06-12', 'hills') === null && r10.next('2027-06-12', 'test') === null && r10.next('2027-06-12', 'race') === null, 'no forecast for hills, tests and races'); }
+{ const bad = ['phone', null].map((src, i) => E(1, { id: 'x' + i, min: 20, src: src || 'watch', ...(src ? {} : { est: 1 }) })); ok(Math.abs(F.reader(base([...ten, ...bad])).next('2027-06-12', 'easy', 15).v - 2.5) < 1e-6, 'estimated and phone distances never count'); }
+{ const old = [30, 32, 35, 37, 39, 42, 44, 46].map(i => E(i)), x = F.reader(base(old.concat(E(1, { min: 42 })), { effortKm: 10, effortMin: 56, effortDate: '2027-04-01' })).next('2027-06-12', 'easy', 15); ok(x.steps.some(s => s.id === 'away') && x.v < 2.5, 'time off slows it'); }
+{ const s = base(ten.concat(E(0, { min: 48 }))); s.settings.hist = { fc: { '2027-06-11': ['easy', 395, 405, 145], '2027-06-09': ['long', 300, 310, 0] } }; const L = F.reader(s).log, a = L[L.length - 1], b = L.find(l => l.run.date === '2027-06-09'); ok(a.live && !a.hit && a.off < 0 && Math.round(1000 / a.lo) === 405, 'a saved forecast is the one that is judged'); ok(!b.live, 'one for another kind of run is not'); ok(JSON.stringify(F.pack(a)) === '["easy",395,405,145]', 'saved and read back'); ok(F.why({ ...a, run: { ...a.run, temp: 29 } }).id === 'hot' && F.why(a).id === 'none' && F.why({ ...a, run: { ...a.run, up: 180 } }).id === 'hills' && F.why({ ...a, hrReal: 130 }).id === 'easier', 'reasons only from the numbers'); }
+const t0 = Date.now(), big = runner(3, 900).st; F.reader(big); const ms = Date.now() - t0; ok(ms < 1500, 'quick enough with years of runs: ' + ms);
+console.log(`${n} checks passed. ${(share * 100).toFixed(0)}% of ${tot} hidden runs landed in the range (${Object.entries(kinds).map(([k, a]) => k + ' ' + Math.round(a[0] / a[1] * 100) + '%').join(', ')}). Off by ${(mine / tot * 100).toFixed(1)} against ${(last / tot * 100).toFixed(1)} for "same as last time". ${ms} ms with ${big.runs.length} runs.`);

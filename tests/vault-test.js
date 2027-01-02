@@ -4,6 +4,7 @@ const fx = d => { const { settings, runs, days, checks } = JSON.parse(execFileSy
 (async () => {
   const big = fx(280), t = J({ ...big, note: 'Zoë 🐦 ' + 'x'.repeat(9000) }), z = await V.pack(t); ok(await V.unpack(z) === t, 'gzip and back'); ok(z.length < t.length, 'smaller');
   const CS = globalThis.CompressionStream; delete globalThis.CompressionStream; const p = await V.pack(t); ok(p[0] === 'j' && await V.unpack(p) === t, 'an old phone without gzip'); globalThis.CompressionStream = CS;
+  { const p = fx(20), o = copy(p); p.settings.hist.fc = { '2027-01-02': ['easy', 470, 510, 149] }; o.settings.hist.fc = { '2027-01-05': ['long', 480, 520, 0] }; ok(Object.keys(V.join(p, o).settings.hist.fc).length === 2 && !('fc' in V.join(fx(20), fx(20)).settings.hist), 'forecasts of both phones are kept'); }
   const a = fx(60), same = V.join(a, copy(a)); ok(ids(same.runs) === ids(a.runs) && ids(same.days) === ids(a.days) && ids(same.checks) === ids(a.checks) && J(same.settings.hist) === J(a.settings.hist), 'a copy of itself changes nothing');
   const empty = { settings: { units: 'mi' }, runs: [], days: [], checks: [] }; for (const [x, y] of [[empty, a], [a, empty]]) { const j = V.join(x, y); ok(ids(j.runs) === ids(a.runs) && j.settings.done && j.settings.planStart === a.settings.planStart && j.settings.goalMin === a.settings.goalMin, 'an empty phone never wins'); }
   // Set up again in the Home Screen app with one new run, then the old copy arrives.

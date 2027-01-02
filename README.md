@@ -10,6 +10,7 @@ A free running coach for the phone, for 5K, 10K, 10 miles, half marathon and mar
 - **Weather** comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, free for non-commercial use). It starts with San Jose. A runner's own area is used only after a tap, rounded to one decimal of a degree. It never changes the plan, and it can be turned off.
 - **Every workout is a landscape.** Its hard parts are the hills, and a quail runs through it. `world.js` draws them all.
 - **Every workout is a stage** on the road to race day. Cousins can share a leaderboard, by choice: a name, a small photo, stages done, stages in the plan and the share of the plan run lately go to a Firebase database (free Spark plan), and nothing else. A crew is a 12 character code. `tools/crew/firestore.rules` holds the rules that database must have.
+- **The forecast** (`forecast.js`) shows the pace the next runs will probably have, the race range as of today, and how earlier forecasts did. It is worked out on the phone and never changes the plan.
 - **It is not medical advice.**
 
 ## Put it online once
@@ -36,6 +37,7 @@ node tests/adapt-test.js     # paces and weeks follow the runner's own results, 
 node tests/finish-test.js    # missed long runs, early warning, skipped tests, strength
 node tests/runners-test.js   # made-up runners of every kind: paces follow the body, and behind or ahead tells the truth
 node tests/distance-test.js  # whole seasons for 5K, 10K, 10 miles, half and marathon
+node tests/forecast-test.js  # every run hidden and forecast from the ones before it: how often the range was right
 node tests/sync-test.js      # what is read from and sent to intervals.icu
 node tests/files-test.js     # run files in and out
 node tests/record-test.js    # recording a run: locked screens, lost signal, crashes, a full phone

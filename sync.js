@@ -21,7 +21,7 @@
     if (!a || !RUN.includes(a.type) || a.id == null) return null;
     const date = String(a.start_date_local || '').slice(0, 10), km = num(a.distance) / 1000, min = num(a.moving_time || a.elapsed_time) / 60, blind = !km && !/strava/i.test(a.source || ''); if (!isDay(date) || !(km > 0.3 || blind) || !(min > 3)) return null;   // blind: a run with a time but no distance, as a band without a phone can send
     const name = String(a.name || '').slice(0, 80), id = String(a.id).replace(/[^\w-]/g, ''), noMap = Array.isArray(a.stream_types) && a.stream_types.length > 0 && !a.stream_types.includes('latlng'), tread = a.trainer === true || a.type === 'VirtualRun' || a.type === 'Treadmill' || /treadmill|indoor/i.test(name) || noMap;
-    return { id: 'i-' + id, rid: id, name, date, km: Math.round(km * 1000) / 1000, min: Math.round(min * 100) / 100, ...(blind ? { est: 1 } : {}), hr: num(a.average_heartrate) || null, maxhr: num(a.max_heartrate) || null, at: (/T(\d\d:\d\d)/.exec(a.start_date_local) || [])[1], tread, ...(tread ? {} : weather(a)), src: 'watch' };
+    return { id: 'i-' + id, rid: id, name, date, km: Math.round(km * 1000) / 1000, min: Math.round(min * 100) / 100, ...(blind ? { est: 1 } : {}), hr: num(a.average_heartrate) || null, maxhr: num(a.max_heartrate) || null, ...(!tread && num(a.total_elevation_gain) > 0 && num(a.total_elevation_gain) < 6000 ? { up: Math.round(num(a.total_elevation_gain)) } : {}), at: (/T(\d\d:\d\d)/.exec(a.start_date_local) || [])[1], tread, ...(tread ? {} : weather(a)), src: 'watch' };
   }
   // The weather during an outdoor run, when intervals.icu adds it: how warm it felt, and whether it rained. The watch's own sensor is warmed by the arm, so it is not used.
   function weather(a) {

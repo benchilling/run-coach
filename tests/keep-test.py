@@ -87,7 +87,7 @@ def kept(a, b, what, strict=True):
     # The plan's own notes about this week may grow. Every answer must stay.
     for k, v in a['settings'].items():
         w = b['settings'].get(k)
-        if k == 'hist': check(set(v['weeks']) <= set(w['weeks']), f'{what}: past weeks')
+        if k == 'hist': check(set(v['weeks']) <= set(w['weeks']), f'{what}: past weeks'); check(all(w.get('fc', {}).get(x) == y for x, y in v.get('fc', {}).items() if x < '2027-01-28'), f'{what}: past forecasts')
         elif k not in ('seen', 'lastSync', 'autoPush'): check(v == w or v is None, f'{what}: setting {k} {v} -> {w}')
 async def sign(p, email, pw, new=False):
     await p.fill('#sf-email', email); await p.fill('#sf-pw', pw); await p.click(f'#safef [value={"new" if new else "in"}]')

@@ -255,6 +255,21 @@ One rule changed because of this search: six hours of sleep or less is now a war
 
 **Judgment, not evidence.** The three hour limit, the weekly distance for each race, the long run lengths for 5K, 10K and 10 miles, the exact menus, and the 1 to 3% added to equations for 10K and 10 miles. A runner whose easy pace is slower than about 12:00 a mile cannot reach 24 km in three hours, so their marathon plan ends in run-walk. No trial compared these plans, for any distance.
 
+### Q11. Forecasting the next run (added 2027-01-02, version 5.1)
+
+| Claim | Number | Source | Who | Strength |
+|---|---|---|---|---|
+| Race formulas fit up to the half and are too fast for the marathon | About 10 minutes too fast for the median runner | [Vickers 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509) | 2,303 recreational | Moderate |
+| A watch's half marathon prediction misses by a few percent | Mean error 2.3%, limits about 400 seconds either way | [Frontiers 2025](https://doi.org/10.3389/fspor.2025.1517632) | 154 runners, 38 half marathon tests | Moderate, one maker's watch |
+| Critical speed from training data predicts marathons less closely | Error about 7.7 to 8% | [Smyth](https://pmc.ncbi.nlm.nih.gov/articles/PMC7664951) | Recreational marathoners | Moderate |
+| Heart rate during a run can be forecast from a runner's own earlier runs | Median error 6.1 beats | [Apple 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10651837) | 270,707 runs of 7,465 people | Moderate |
+
+**What the app does.** The likeliest pace is the runner's own pace on up to eight similar runs, newer ones counting more, with heat taken out and then put back for the day. Hard sessions start from the training pace and follow how the last reps compared with it. The range is set by how far off the same kind of forecast was for this runner, so that about eight runs in ten should land in it. The race range is the one from Q10.
+
+**Judgment, not evidence.** Eight similar runs, a half-life of three weeks, the first width of 4.5% (3% for reps), and the smallest width of 1.5%.
+
+**What has and has not been tested.** `tests/forecast-test.js` hides 2,400 runs of 60 made-up runners. 89% landed in the range, more than the 80% aimed for, so the ranges are a little wide for them. The middle was off by 1.8%, against 2.9% for repeating the last run. Real runners have hills, company, tired days and bad sleep, so expect worse at first. No real runner's data has been used.
+
 ## 3. Recommended limits
 
 **Hard limits (block or reschedule)**
